@@ -1,0 +1,4 @@
+out/pptx_parts/
+__pycache__/
+*.pyc
+.venv/

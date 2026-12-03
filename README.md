@@ -1,0 +1,49 @@
+# CDG figures
+
+The figures of the CDG paper, their scripts and the data they are drawn from. Edit here, rebuild, and copy
+the result into the paper.
+
+| Figure | Script | Output |
+|---|---|---|
+| Fig. 1, which data to fine-tune on (one column) | `figures/teaser.py` | `out/teaser.pdf` |
+| Fig. 1 as an editable PowerPoint slide | `figures/teaser_pptx.py` | `out/teaser.pptx` |
+| Fig. 2, the method (full width) | `figures/method.py` | `out/method.pdf` |
+| Fig. 3, the four domains (one column) | `figures/domains.py` | `out/domains.pdf` |
+
+`figures/canvas.py` holds what they share: colours, font, and drawing in inches.
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+```
+
+The figures use the font Noto Sans Mono (`fonts-noto` on Ubuntu, or from Google Fonts); without it,
+matplotlib falls back to another font.
+
+## Build
+
+```bash
+python figures/teaser.py
+python figures/method.py
+python figures/domains.py
+python figures/teaser_pptx.py
+./sync_paper.sh /path/to/the/paper     # copies out/ into the paper's figures/
+```
+
+## Data
+
+Everything the scripts read is in `assets/`; nothing else is needed. When the data changes, replace the
+files in `assets/` (same names) and rebuild. `make_assets.py` regenerates most of them from CDG's
+outputs on a machine that has them; its docstring says where each file comes from.
+
+- `space.npz`, `space.json`: hook toys' real-world episodes of human teleoperation, the program and the
+  aligned program (gripper paths, camera, and each motion window's descriptors and cost under the both-stats
+  measure), and the measure's DROID windows.
+- `median_*.jpg`: the first frame of each source's median-length episode.
+- `versions.json`, `sim_paths.npz`, `sim_v*_start.png`, `demo_start.png`: the aligned program's versions in
+  its simulator, two of them and the demonstration, seen from the same camera.
+- `droid_*.jpg`: frames of DROID (`cadene/droid_1.0.1`, episodes 7, 60, 377).
+- `domains/`: each domain's start, middle and end. Turn mug and pour are rendered with ABC-Sim's Blender
+  renderer; hook toys and pack toys are frames of the aligned programs' real collections.
+- `teleop_photo.jpg` (optional): a photo of the operator, inset in Fig. 1's human episode.

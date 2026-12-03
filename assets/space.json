@@ -1,0 +1,22 @@
+{
+ "threshold": 1.5696337805822673,
+ "measure": "both_stats_droid_v1",
+ "human": {
+  "collection": "hook_toys_v2",
+  "episodes": 30,
+  "median_episode": "2026-11-28_23-07-33",
+  "in_distribution": 0.9210526315789473
+ },
+ "program": {
+  "collection": "hook_toys_v2_program",
+  "episodes": 30,
+  "median_episode": "2026-12-01_19-49-08",
+  "in_distribution": 0.514670896114195
+ },
+ "aligned": {
+  "collection": "hook_toys_v2_program_codex_both_stats_1201_15hz",
+  "episodes": 3,
+  "median_episode": "2026-12-02_22-14-21",
+  "in_distribution": 0.8173076923076923
+ }
+}
