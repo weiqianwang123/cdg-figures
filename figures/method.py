@@ -1,13 +1,15 @@
 """Fig. 2, the method: a) the task's one demonstration (captures/real_hook_toys_v2_demo, the exterior
 camera's first frame, the operator's gripper path drawn on it), the reference the program's versions
 are read against; b) the coding agent with its tools and its objective; c) its program in its own
-simulator, an early version against the final one on the same scene (seed 0; sandbox/dev/v3_0 and
-anchored34_0 of real_hook_toys_v2_codex_both_stats_1201), and by version (assets/versions.json,
-versions validated on at least two episodes) the share of windows within the measure's threshold and
-the success rate; d) the aligned program on the real robot (the re-collected 15 Hz data, one episode),
-its episodes kept with failures dropped and idle frames trimmed; e) fine-tuning the base model.
-The demonstration, the simulator and the real robot are seen from the same exterior camera (the same
-calibration), cropped alike, a dot every six control steps of the gripper in each.
+simulator, an early version against the final one on the same scene (seed 0, the demonstration's layout;
+sandbox/dev/v3_0 and regress34_0 of real_hook_toys_v2_codex_both_stats_1201), and by version
+(assets/versions.json, versions validated on at least two episodes) the share of windows within the
+measure's threshold and the success rate; d) the aligned program on the real robot (the re-collected 15 Hz
+data): the episode whose gripper path is closest to the final version's in the simulator (assets/matched.json,
+0.9 cm apart on average), so the two can be compared; its episodes kept with failures dropped and idle frames
+trimmed; e) fine-tuning the base model. The demonstration, the simulator and the real robot are seen from the
+same exterior camera (the same calibration), cropped alike, a dot every six control steps of the gripper in
+each.
 
     python figures/method.py
 """
@@ -77,12 +79,9 @@ c.text(3.48, LABEL, "c) versions in its simulator", fontsize=6.0)
 gap(4.46, 4.62)
 
 # d) the aligned program on the real robot, and the data kept
-R = np.load(A / "space.npz")
 x = 4.62
-sub = c.frame(A / "median_aligned.jpg", x, FY, FW, FH, CROP_REAL, border=GREEN, lw=1.0)
-n = sum(1 for key in R.files if key.startswith("aligned/") and key.endswith("/tcp"))
-i = int(np.argsort([len(R[f"aligned/{k}/tcp"]) for k in range(n)])[n // 2])   # its median-length episode
-dotted(sub, R[f"aligned/{i}/tcp"], R["aligned/K"], R["aligned/T"], CROP_REAL, GREEN)
+sub = c.frame(A / "real_start.jpg", x, FY, FW, FH, CROP_REAL, border=GREEN, lw=1.0)
+dotted(sub, S["real/tcp"], S["real/K"], S["real/T"], CROP_REAL, GREEN)
 c.text(x + FW / 2, FY + FH + 0.08, "real robot", color=GREEN, fontsize=5.6)
 gap(x + FW, 5.55)
 for k, failed in enumerate((False, False, True, False, False, False)):     # what was collected ...

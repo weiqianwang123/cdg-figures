@@ -45,12 +45,13 @@ outputs on a machine that has them; its docstring says where each file comes fro
   aligned program (gripper paths, camera, and each motion window's descriptors and cost under the both-stats
   measure), and the measure's DROID windows.
 - `median_*.jpg`: the first frame of each source's median-length episode.
-- `versions.json`, `sim_paths.npz`, `sim_v*_start.png`, `demo_start.png`: the aligned program's versions in
-  its simulator, two of them and the demonstration, seen from the same camera.
+- `versions.json`, `sim_paths.npz`, `sim_v*_start.png`, `demo_start.png`, `real_start.jpg`, `matched.json`:
+  the aligned program's versions in its simulator, two of them on the demonstration's layout, the
+  demonstration, and the real episode closest to the final version's run, all seen from the same camera.
 - `results.json`: Fig. 1's success rates of the fine-tuned models (`null` = "?").
 - `rollout_<source>.jpg`, `rollouts.npz`, `rollouts.json`: one trial of each fine-tuned model on the robot
   (human and aligned a success, program a failure; last frame, gripper path, which trial and its subgoals),
-  fetched from the Hub by `make_assets.py --rollouts-only` (pick the trials in its `ROLLOUTS`); a missing one
+  fetched from the Hub by `make_assets.py --only rollouts` (pick the trials in its `ROLLOUTS`); a missing one
   shows as "?".
 - `droid_*.jpg`: frames of DROID (`cadene/droid_1.0.1`, episodes 7, 60, 377).
 - `domains/`: each domain's start, middle and end. Turn mug and pour are rendered with ABC-Sim's Blender
