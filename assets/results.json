@@ -1,0 +1,6 @@
+{
+  "_about": "Success rate (%) of the model fine-tuned on hook toys with each source's data, 20 real trials; null until measured",
+  "human": 65,
+  "program": null,
+  "aligned": null
+}
