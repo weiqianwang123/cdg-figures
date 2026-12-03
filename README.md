@@ -5,7 +5,8 @@ the result into the paper.
 
 | Figure | Script | Output |
 |---|---|---|
-| Fig. 1, full width in three columns (the paper's) | `figures/teaser_v2.py` | `out/teaser_v2.pdf` |
+| Fig. 1, full width in three columns, in Fig. 2's style (the paper's) | `figures/teaser_v3.py` | `out/teaser_v3.pdf` |
+| Fig. 1, Tom's three-column draft | `figures/teaser_v2.py` | `out/teaser_v2.pdf` |
 | Fig. 1's earlier one-column version | `figures/teaser.py` | `out/teaser.pdf` |
 | that version as an editable PowerPoint slide | `figures/teaser_pptx.py` | `out/teaser.pptx` |
 | Fig. 2, the method (full width) | `figures/method.py` | `out/method.pdf` |
@@ -25,6 +26,7 @@ matplotlib falls back to another font.
 ## Build
 
 ```bash
+python figures/teaser_v3.py
 python figures/teaser_v2.py
 python figures/teaser.py
 python figures/method.py
