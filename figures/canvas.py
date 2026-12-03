@@ -7,9 +7,11 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap, to_rgb
+from matplotlib.collections import LineCollection
+from matplotlib.colors import hsv_to_rgb, rgb_to_hsv, to_rgb
 from matplotlib.patches import Ellipse, FancyArrowPatch, FancyBboxPatch, Rectangle
 from PIL import Image
+from scipy.ndimage import gaussian_filter1d
 
 ROOT = Path(__file__).resolve().parents[1]
 A = ROOT / "assets"                         # the data the figures are drawn from
@@ -62,16 +64,30 @@ class Canvas:
         return sub
 
 
-def dotted(sub, tcp, K, T, crop, color, every=6, size=3.2):
-    """A gripper path over a camera frame, a dot every ``every`` control steps, lighter to darker with
-    time: evenly spaced dots along straight segments are a constant speed."""
+def bright(color, value=0.93):
+    """The colour at least this bright (HSV value), its hue and saturation kept."""
+    h, sat, v = rgb_to_hsv(to_rgb(color))
+    return hsv_to_rgb((h, sat, max(v, value)))
+
+
+def dotted(sub, tcp, K, T, crop, color, every=6, size=3.0):
+    """A gripper path over a camera frame, a dot every ``every`` control steps over a faint line of the path,
+    in a bright version of the colour, pale to full with time: evenly spaced dots along straight segments
+    are a constant speed. Smoothed over ~0.1 s, which removes only the camera-frame jitter."""
     Ti = np.linalg.inv(T)
     c = tcp @ Ti[:3, :3].T + Ti[:3, 3]
     uv = c @ K.T
-    u, v = uv[:, 0] / uv[:, 2] - crop[0], uv[:, 1] / uv[:, 2] - crop[1]
-    sub.plot(u, v, color="white", lw=0.5, alpha=0.7)
-    rgb = np.array(to_rgb(color))
-    cmap = LinearSegmentedColormap.from_list("t", [0.3 * rgb + 0.7, rgb * 0.8])
-    sub.scatter(u[::every], v[::every], s=size, c=np.linspace(0, 1, len(u[::every])), cmap=cmap, lw=0.2,
-                edgecolors="white", zorder=3)
+    u = gaussian_filter1d(uv[:, 0] / uv[:, 2] - crop[0], 1.5)
+    v = gaussian_filter1d(uv[:, 1] / uv[:, 2] - crop[1], 1.5)
+    rgb = bright(color)
+
+    def ramp(n):
+        t = np.linspace(0, 1, n)[:, None]
+        return (1 - t) * (0.45 * rgb + 0.55) + t * rgb
+
+    pts = np.c_[u, v][:, None]
+    seg = np.concatenate([pts[:-1], pts[1:]], 1)
+    sub.add_collection(LineCollection(seg, colors=ramp(len(seg)), lw=0.6, alpha=0.6, capstyle="round", zorder=2))
+    i = np.arange(0, len(u), every)
+    sub.scatter(u[i], v[i], s=size, c=ramp(len(i)), lw=0, zorder=3)
     sub.set_xlim(0, crop[2] - crop[0]); sub.set_ylim(crop[3] - crop[1], 0)
