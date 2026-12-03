@@ -7,7 +7,8 @@
     3  Hypothesis and Proposal: the VLA's pretraining distribution with each source's motion windows
        on it, and the aligned program, whose episodes land back on it
 
-The VLA is drawn as a chip wherever it appears. The frames are cropped to the workspace so the toy, the
+The VLA is drawn as a chip wherever it appears. A photo of the operator, assets/teleop_photo.jpg, is inset
+in the human row once it exists. The frames are cropped to the workspace so the toy, the
 hook and the mat can be told apart at this size; the first eighth of each gripper path, the approach from
 above, runs off the top. The surface and its data are teaser.py's.
 
@@ -95,6 +96,14 @@ def row(c, top, x, y, name, color, label, who, verdict, vcolor):
     n = sum(1 for key in SP.files if key.startswith(f"{name}/") and key.endswith("/tcp"))
     i = int(np.argsort([len(SP[f"{name}/{m}/tcp"]) for m in range(n)])[n // 2])
     dotted(sub, SP[f"{name}/{i}/tcp"], SP[f"{name}/K"], SP[f"{name}/T"], CROP, color, size=2.4)
+    if name == "human" and (A / "teleop_photo.jpg").exists():   # the operator, inset at the frame's corner
+        im = Image.open(A / "teleop_photo.jpg").convert("RGB")
+        iw = 0.40
+        ih = iw * im.size[1] / im.size[0]
+        c.ax.imshow(np.asarray(im), extent=(sx + SW - iw - 0.02, sx + SW - 0.02, y + 0.02, y + 0.02 + ih),
+                    zorder=12)
+        c.ax.add_patch(Rectangle((sx + SW - iw - 0.02, y + 0.02), iw, ih, fc="none", ec="white", lw=0.7,
+                                 zorder=13))
     icon(top, who, sx + 0.012, y + 0.012, color)
     top.text(x + 0.038, y + ROW_H / 2, label, fontsize=4.4, color=color, ha="center", va="center",
              rotation=90, linespacing=1.1)
@@ -111,7 +120,7 @@ def row(c, top, x, y, name, color, label, who, verdict, vcolor):
              va="center")
     top.plot([bx + 0.12, bx + BW - 0.12], [cy + BH / 2 - 0.155] * 2, color=MUTED, lw=0.35)
     top.text(bx + BW / 2, cy - 0.04, verdict, fontsize=11.5, color=vcolor, ha="center", va="center")
-    top.text(bx + BW / 2, cy - BH / 2 + 0.085, "on the new task", fontsize=3.9, color=MUTED,
+    top.text(bx + BW / 2, cy - BH / 2 + 0.085, "on the new task", fontsize=4.4, color=MUTED,
              ha="center", va="center")
 
 
@@ -136,7 +145,7 @@ def setting(c, top):
         x0, y0 = C1X + 0.04 + 0.03 * k, dy + 0.03 * (2 - k)
         c.ax.imshow(im, extent=(x0, x0 + dw, y0, y0 + dh), zorder=3 + k)
         c.ax.add_patch(Rectangle((x0, y0), dw, dh, fc="none", ec=INK, lw=0.4, zorder=3.5 + k))
-    top.text(C1X + 0.04 + dw / 2 + 0.03, 1.67, "DROID", fontsize=4.0, color=MUTED, ha="center",
+    top.text(C1X + 0.04 + dw / 2 + 0.03, 1.67, "DROID", fontsize=4.4, color=MUTED, ha="center",
              va="center")
 
     bx, bw, by = C1X + 0.72, 0.70, 1.78                      # what it is pretrained into
@@ -180,7 +189,7 @@ def main():
     heading(top, C3X, C3W, TOP, "Hypothesis: Distribution Alignment",
             ("Fine-tuning works when the new motion lies where pretraining does.",))
     top.text(C3X + C3W / 2, MAN_Y + MAN_H + 0.08, "the VLA's pretraining distribution (DROID)",
-             fontsize=4.0, color=MUTED, ha="center", va="center")
+             fontsize=4.4, color=MUTED, ha="center", va="center")
     for name, col in (("human", HUMAN), ("program", RED), ("aligned", GREEN)):
         top.add_patch(Circle(median(name), 0.026, fc="none", ec=col, lw=0.8, zorder=22))
 

@@ -5,8 +5,9 @@ the result into the paper.
 
 | Figure | Script | Output |
 |---|---|---|
-| Fig. 1, which data to fine-tune on (one column) | `figures/teaser.py` | `out/teaser.pdf` |
-| Fig. 1 as an editable PowerPoint slide | `figures/teaser_pptx.py` | `out/teaser.pptx` |
+| Fig. 1, full width in three columns (the paper's) | `figures/teaser_v2.py` | `out/teaser_v2.pdf` |
+| Fig. 1's earlier one-column version | `figures/teaser.py` | `out/teaser.pdf` |
+| that version as an editable PowerPoint slide | `figures/teaser_pptx.py` | `out/teaser.pptx` |
 | Fig. 2, the method (full width) | `figures/method.py` | `out/method.pdf` |
 | Fig. 3, the four domains (one column) | `figures/domains.py` | `out/domains.pdf` |
 
@@ -24,6 +25,7 @@ matplotlib falls back to another font.
 ## Build
 
 ```bash
+python figures/teaser_v2.py
 python figures/teaser.py
 python figures/method.py
 python figures/domains.py
@@ -46,4 +48,4 @@ outputs on a machine that has them; its docstring says where each file comes fro
 - `droid_*.jpg`: frames of DROID (`cadene/droid_1.0.1`, episodes 7, 60, 377).
 - `domains/`: each domain's start, middle and end. Turn mug and pour are rendered with ABC-Sim's Blender
   renderer; hook toys and pack toys are frames of the aligned programs' real collections.
-- `teleop_photo.jpg` (optional): a photo of the operator, inset in Fig. 1's human episode.
+- `teleop_photo.jpg` (optional): a photo of the operator, inset in Fig. 1's human row.
