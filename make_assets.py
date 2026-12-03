@@ -17,9 +17,9 @@ What it writes:
   version (34) on the same scene (seed 0) in the agent's simulator, with the simulator's exterior camera.
 - demo_start.png and the demonstration's gripper path ("demo/..." in sim_paths.npz): the demonstration the
   synthesis was given, from the same camera.
-- rollout_<source>_<outcome>.jpg, rollouts.npz, rollouts.json: real-robot trials of the model fine-tuned on
-  each source's data (ROLLOUTS), fetched from the Hub (qweiw/cdg-data deployments/): the trial's last exterior
-  frame and its gripper path; rollouts.json says which trial and how it was judged.
+- rollout_<source>.jpg, rollouts.npz, rollouts.json: a real-robot trial of the model fine-tuned on each
+  source's data (ROLLOUTS), fetched from the Hub (qweiw/cdg-data deployments/): the trial's last exterior frame
+  and its gripper path; rollouts.json says which trial and how it was judged.
 
 Not rebuilt here: droid_*.jpg (frames of cadene/droid_1.0.1 episodes 7, 60, 377 at 3 s) and assets/domains
 (turn mug and pour rendered with ABC-Sim's Blender renderer; hook toys and pack toys frames of the aligned
@@ -47,14 +47,12 @@ MEASURE = "both_stats_droid_v1"                          # outputs/reference/
 CAMERA = "exterior_image_1_left"
 DEMO_CAMERA = "34032889"
 HUB = "qweiw/cdg-data"
-ROLLOUTS = {                                 # (source, outcome): (deployment, episode), on the Hub
-    ("human", "success"): ("hook_toys_v2_hook_toys_v2_19999_hook_toys_v2_real_2026-12-01_16-06-00",
-                           "success/2026-12-01_16-07-23"),
-    ("human", "failure"): ("hook_toys_v2_hook_toys_v2_19999_hook_toys_v2_real_2026-12-01_16-37-26",
-                           "failure/2026-12-01_17-09-57"),
-    ("aligned", "success"): ("hook_toys_v2_program_both_stats_15hz_hook_toys_v2_program_both_stats_15hz_10000"
-                             "_hook_toys_v2_real_2026-12-03_16-35-11", "success/2026-12-03_16-36-44"),
-}
+ROLLOUTS = {                                 # source: (deployment, episode) on the Hub, a trial of the model
+    "human": ("hook_toys_v2_hook_toys_v2_19999_hook_toys_v2_real_2026-12-01_16-06-00",       # fine-tuned on
+              "success/2026-12-01_16-07-23"),                                                # its data
+    "aligned": ("hook_toys_v2_program_both_stats_15hz_hook_toys_v2_program_both_stats_15hz_10000"
+                "_hook_toys_v2_real_2026-12-03_16-35-11", "success/2026-12-03_16-36-44"),
+}                                            # program: a typical failure, once its fine-tuned model has run
 
 
 def main():
@@ -167,7 +165,7 @@ def rollouts():
 
     paths, about = {}, {}
     with tempfile.TemporaryDirectory() as tmp:
-        for (source, outcome), (deployment, episode) in ROLLOUTS.items():
+        for source, (deployment, episode) in ROLLOUTS.items():
             def get(name):
                 return hf_hub_download(HUB, f"deployments/{deployment}/episodes/{episode}/{name}",
                                        repo_type="dataset", cache_dir=tmp)
@@ -177,14 +175,13 @@ def rollouts():
             video = cv2.VideoCapture(get("external_cam.mp4"))
             video.set(cv2.CAP_PROP_POS_FRAMES, int(video.get(cv2.CAP_PROP_FRAME_COUNT)) - 1)
             ok, frame = video.read()
-            key = f"{source}_{outcome}"
-            cv2.imwrite(str(A / f"rollout_{key}.jpg"), frame, [cv2.IMWRITE_JPEG_QUALITY, 93])
-            paths[f"{key}/tcp"] = np.array([robot.tcp_pose(x)[:3, 3] for x in q], np.float32)
-            paths[f"{key}/K"], paths[f"{key}/T"] = np.array(cam["K"]), np.array(cam["T_base_camera"])
+            cv2.imwrite(str(A / f"rollout_{source}.jpg"), frame, [cv2.IMWRITE_JPEG_QUALITY, 93])
+            paths[f"{source}/tcp"] = np.array([robot.tcp_pose(x)[:3, 3] for x in q], np.float32)
+            paths[f"{source}/K"], paths[f"{source}/T"] = np.array(cam["K"]), np.array(cam["T_base_camera"])
             result = meta["result"]
-            about[key] = {"deployment": deployment, "episode": episode, "official": result.get("official"),
-                          "subgoals": result.get("subgoals"), "steps": len(q)}
-            print(key, about[key])
+            about[source] = {"deployment": deployment, "episode": episode, "official": result.get("official"),
+                             "subgoals": result.get("subgoals"), "steps": len(q)}
+            print(source, about[source])
     np.savez(A / "rollouts.npz", **paths)
     (A / "rollouts.json").write_text(json.dumps(about, indent=1))
 

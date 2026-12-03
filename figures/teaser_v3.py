@@ -9,9 +9,9 @@
 
 Each source's frame is the first of its median-length real episode, its gripper path a dot every six
 control steps, cropped as Fig. 2 crops its real-robot frame. Each row ends in the fine-tuned model on the
-robot: its success rate on the task (assets/results.json; "?" until measured) over the last frame of one
-successful and one failed trial with the gripper's path the same way (assets/rollout_*, from make_assets.py;
-"?" until there is one). A photo of the operator, assets/teleop_photo.jpg, is inset in the human frame once it
+robot: the last frame of one trial with the gripper's path the same way (assets/rollout_*, from
+make_assets.py; "?" until there is one) - the human row a success, the program row a failure, the aligned row
+a success - and its success rate on the task (assets/results.json; "?" until measured). A photo of the operator, assets/teleop_photo.jpg, is inset in the human frame once it
 exists.
 
     python figures/teaser_v3.py
@@ -35,8 +35,6 @@ RESULTS = json.loads((A / "results.json").read_text())
 MOUNTAIN = (3.27, 0.602, 5.06, 2.25)         # the surface's axes (inches), set so it spans column c's upper row
 ROLL = np.load(A / "rollouts.npz")          # the fine-tuned models' trials on the robot (make_assets.py)
 ROLLOUT = json.loads((A / "rollouts.json").read_text())
-RW = 0.60                                   # a trial's frame
-RH = RW * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0])
 MISSED = {"hook_picked_up": "hook not picked up", "hook_touches_toy": "misses the toy",
           "toy_on_square": "toy off the square", "hook_put_back": "hook not put back"}
 
@@ -58,32 +56,30 @@ def episode(name, x, y, color, label):
 
 
 def fine_tune(x, y, name, color):
-    """From a frame's right edge at x: fine-tune the model on it; then its success rate on the robot
-    (assets/results.json; "?" until measured) over the last frame of one successful and one failed trial with
-    the gripper's path (assets/rollout_*; "?" until there is one), the failure's first missed subgoal on it."""
+    """From a frame's right edge at x: fine-tune the model on it; then one of its trials on the robot, the last
+    frame with the gripper's path, its outcome on it (assets/rollout_*; "?" until there is one), and its success
+    rate (assets/results.json; "?" until measured)."""
     mid = y + FH / 2
     c.arrow((x + 0.04, mid), (x + 0.33, mid))
     c.text(x + 0.185, mid + 0.07, "fine-tune", fontsize=4.4)
-    x0, y0 = x + 0.36, mid - RH / 2
-    for k, outcome in enumerate(("success", "failure")):
-        rx, key = x0 + k * (RW + 0.04), f"{name}_{outcome}"
-        if key in ROLLOUT:
-            sub = c.frame(A / f"rollout_{key}.jpg", rx, y0, RW, RH, CROP, border=color, lw=0.8)
-            dotted(sub, ROLL[f"{key}/tcp"], ROLL[f"{key}/K"], ROLL[f"{key}/T"], CROP, color, size=2.0)
-            missed = [s for s, done in ROLLOUT[key]["subgoals"].items() if not done]
-            words = rf"$\times$ {MISSED[missed[0]]}" if missed else r"$\checkmark$ success"
-        else:
-            c.box(rx, y0, RW, RH, "#F4F4F4", "#C8C8C8", lw=0.5)
-            c.text(rx + RW / 2, y0 + RH / 2, "?", color=MUTED, fontsize=7.0)
-            words = outcome
-        top.text(rx + 0.025, y0 + RH - 0.03, words, color="white", fontsize=4.0, ha="left", va="top",
-                 bbox=dict(boxstyle="square,pad=0.1", fc=INK, ec="none", alpha=0.7))
+    rx = x + 0.36
+    if name in ROLLOUT:
+        sub = c.frame(A / f"rollout_{name}.jpg", rx, y, FW, FH, CROP, border=color, lw=1.0)
+        dotted(sub, ROLL[f"{name}/tcp"], ROLL[f"{name}/K"], ROLL[f"{name}/T"], CROP, color)
+        missed = [s for s, done in ROLLOUT[name]["subgoals"].items() if not done]
+        words = rf"$\times$ {MISSED[missed[0]]}" if missed else r"$\checkmark$ success"
+    else:
+        c.box(rx, y, FW, FH, "#F4F4F4", "#C8C8C8", lw=0.5)
+        c.text(rx + FW / 2, mid, "?", color=MUTED, fontsize=8.0)
+        words = r"$\times$ failure"
+    top.text(rx + 0.03, y + FH - 0.04, words, color="white", fontsize=4.4, ha="left", va="top",
+             bbox=dict(boxstyle="square,pad=0.1", fc=INK, ec="none", alpha=0.7))
+    c.text(rx + FW / 2, y + FH + 0.08, "on the robot", color=MUTED, fontsize=4.8)
     rate = RESULTS.get(name)
-    number = "?" if rate is None else f"{rate:.0f}%"
-    c.text(x0, y0 + RH + 0.09, number, color=MUTED if rate is None else color, fontsize=7.5,
-           fontweight="bold", ha="left")
-    c.text(x0 + len(number) * 0.6 * 7.5 / 72 + 0.05, y0 + RH + 0.085, "success on the robot", color=MUTED,
-           fontsize=4.6, ha="left")
+    nx = rx + FW + 0.24
+    c.text(nx, mid + 0.06, "?" if rate is None else f"{rate:.0f}%", color=MUTED if rate is None else color,
+           fontsize=8.0, fontweight="bold")
+    c.text(nx, mid - 0.09, "success", color=MUTED, fontsize=4.4)
 
 
 top = c.overlay()                           # labels over frames
