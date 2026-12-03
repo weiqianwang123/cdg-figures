@@ -42,9 +42,11 @@ def panel_x(k):
     return 0.02 + k * (FW + GAP)
 
 
-def mountain(fig, rect, w, h, circles=True):
+def mountain(fig, rect, w, h, circles=True, elev=28, zaspect=1.15):
     """The density surface with the sources' windows on it, in an axes at ``rect`` (inches, on a figure
-    ``w`` by ``h``); returns a function from a source to its median's position on the figure (inches)."""
+    ``w`` by ``h``); returns a function from a source to its median's position on the figure (inches).
+    ``elev`` is the camera's elevation and ``zaspect`` the surface's height against the plane it sits on:
+    lower either one to flatten it."""
     pre = SP["pre/v"]; mu = pre.mean(0)
     e1 = SP["program/v"].mean(0) - mu; e1 /= np.linalg.norm(e1)
     c0 = pre - mu
@@ -59,7 +61,7 @@ def mountain(fig, rect, w, h, circles=True):
     ax3 = fig.add_axes([rect[0] / w, rect[1] / h, rect[2] / w, rect[3] / h], projection="3d")
     ax3.computed_zorder = False
     ax3.set_proj_type("persp", focal_length=0.9)
-    ax3.view_init(elev=28, azim=-75)
+    ax3.view_init(elev=elev, azim=-75)
     relief = LinearSegmentedColormap.from_list("relief", ["#F6F8FC", "#D6E2F2", "#A8C0E2", "#6F92C4"])
     shade = LightSource(azdeg=235, altdeg=38).shade(GZ, cmap=relief, vert_exag=0.5, blend_mode="soft")
     ax3.contour(GX, GY, GZ, levels=[0.08, 0.3, 0.55, 0.8], zdir="z", offset=0, colors="#CBD7E8",
@@ -68,7 +70,7 @@ def mountain(fig, rect, w, h, circles=True):
                      shade=False, alpha=0.97, zorder=1)
     ax3.plot_wireframe(GX, GY, GZ, rstride=7, cstride=7, color="white", linewidth=0.3, alpha=0.75, zorder=2)
     ax3.set_xlim(*XL); ax3.set_ylim(*YL); ax3.set_zlim(0, 1.05)
-    ax3.set_box_aspect((XL[1] - XL[0], YL[1] - YL[0], 1.15), zoom=1.0)
+    ax3.set_box_aspect((XL[1] - XL[0], YL[1] - YL[0], zaspect), zoom=1.0)
     M = ax3.get_proj()
     sx, sy, sz = proj3d.proj_transform(GX.ravel(), GY.ravel(), GZ.ravel(), M)
     tree = cKDTree(np.column_stack([sx, sy]))
