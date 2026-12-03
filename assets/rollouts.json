@@ -1,0 +1,38 @@
+{
+ "human_success": {
+  "deployment": "hook_toys_v2_hook_toys_v2_19999_hook_toys_v2_real_2026-12-01_16-06-00",
+  "episode": "success/2026-12-01_16-07-23",
+  "official": true,
+  "subgoals": {
+   "hook_picked_up": true,
+   "hook_touches_toy": true,
+   "toy_on_square": true,
+   "hook_put_back": true
+  },
+  "steps": 489
+ },
+ "human_failure": {
+  "deployment": "hook_toys_v2_hook_toys_v2_19999_hook_toys_v2_real_2026-12-01_16-37-26",
+  "episode": "failure/2026-12-01_17-09-57",
+  "official": true,
+  "subgoals": {
+   "hook_picked_up": true,
+   "hook_touches_toy": false,
+   "toy_on_square": false,
+   "hook_put_back": false
+  },
+  "steps": 535
+ },
+ "aligned_success": {
+  "deployment": "hook_toys_v2_program_both_stats_15hz_hook_toys_v2_program_both_stats_15hz_10000_hook_toys_v2_real_2026-12-03_16-35-11",
+  "episode": "success/2026-12-03_16-36-44",
+  "official": false,
+  "subgoals": {
+   "hook_picked_up": true,
+   "hook_touches_toy": true,
+   "toy_on_square": true,
+   "hook_put_back": true
+  },
+  "steps": 514
+ }
+}

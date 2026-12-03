@@ -47,6 +47,10 @@ outputs on a machine that has them; its docstring says where each file comes fro
 - `median_*.jpg`: the first frame of each source's median-length episode.
 - `versions.json`, `sim_paths.npz`, `sim_v*_start.png`, `demo_start.png`: the aligned program's versions in
   its simulator, two of them and the demonstration, seen from the same camera.
+- `results.json`: Fig. 1's success rates of the fine-tuned models (`null` = "?").
+- `rollout_<source>_<success|failure>.jpg`, `rollouts.npz`, `rollouts.json`: one trial each of the
+  fine-tuned models on the robot (last frame, gripper path, which trial and its subgoals), fetched from the
+  Hub by `make_assets.py --rollouts-only` (pick the trials in its `ROLLOUTS`); a missing one shows as "?".
 - `droid_*.jpg`: frames of DROID (`cadene/droid_1.0.1`, episodes 7, 60, 377).
 - `domains/`: each domain's start, middle and end. Turn mug and pour are rendered with ABC-Sim's Blender
   renderer; hook toys and pack toys are frames of the aligned programs' real collections.

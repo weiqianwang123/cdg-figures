@@ -17,6 +17,9 @@ What it writes:
   version (34) on the same scene (seed 0) in the agent's simulator, with the simulator's exterior camera.
 - demo_start.png and the demonstration's gripper path ("demo/..." in sim_paths.npz): the demonstration the
   synthesis was given, from the same camera.
+- rollout_<source>_<outcome>.jpg, rollouts.npz, rollouts.json: real-robot trials of the model fine-tuned on
+  each source's data (ROLLOUTS), fetched from the Hub (qweiw/cdg-data deployments/): the trial's last exterior
+  frame and its gripper path; rollouts.json says which trial and how it was judged.
 
 Not rebuilt here: droid_*.jpg (frames of cadene/droid_1.0.1 episodes 7, 60, 377 at 3 s) and assets/domains
 (turn mug and pour rendered with ABC-Sim's Blender renderer; hook toys and pack toys frames of the aligned
@@ -43,12 +46,26 @@ DEMO = "real_hook_toys_v2_demo"                          # the demonstration it 
 MEASURE = "both_stats_droid_v1"                          # outputs/reference/
 CAMERA = "exterior_image_1_left"
 DEMO_CAMERA = "34032889"
+HUB = "qweiw/cdg-data"
+ROLLOUTS = {                                 # (source, outcome): (deployment, episode), on the Hub
+    ("human", "success"): ("hook_toys_v2_hook_toys_v2_19999_hook_toys_v2_real_2026-12-01_16-06-00",
+                           "success/2026-12-01_16-07-23"),
+    ("human", "failure"): ("hook_toys_v2_hook_toys_v2_19999_hook_toys_v2_real_2026-12-01_16-37-26",
+                           "failure/2026-12-01_17-09-57"),
+    ("aligned", "success"): ("hook_toys_v2_program_both_stats_15hz_hook_toys_v2_program_both_stats_15hz_10000"
+                             "_hook_toys_v2_real_2026-12-03_16-35-11", "success/2026-12-03_16-36-44"),
+}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--cdg", type=Path, default=Path("/home/robin/CDG"))
-    cdg = parser.parse_args().cdg
+    parser.add_argument("--rollouts-only", action="store_true", help="only the rollouts (from the Hub)")
+    args = parser.parse_args()
+    cdg = args.cdg
+    if args.rollouts_only:
+        rollouts()
+        return
     import cv2
     from cdg.policy import robot
     from cdg.reference import fingerprint
@@ -137,6 +154,39 @@ def main():
     paths["demo/K"], paths["demo/T"] = np.array(camera["K"]), np.array(camera["T_base_cam"])
     (A / "demo_start.png").write_bytes((capture / "frames" / DEMO_CAMERA / "00000_left.png").read_bytes())
     np.savez(A / "sim_paths.npz", **paths)
+    rollouts()
+
+
+def rollouts():
+    """The fine-tuned models' real-robot trials (ROLLOUTS): last exterior frame, gripper path, judgement."""
+    import tempfile
+
+    import cv2
+    from huggingface_hub import hf_hub_download
+    from cdg.policy import robot
+
+    paths, about = {}, {}
+    with tempfile.TemporaryDirectory() as tmp:
+        for (source, outcome), (deployment, episode) in ROLLOUTS.items():
+            def get(name):
+                return hf_hub_download(HUB, f"deployments/{deployment}/episodes/{episode}/{name}",
+                                       repo_type="dataset", cache_dir=tmp)
+            meta = json.loads(Path(get("_meta.json")).read_text())
+            cam = meta["camera_calibration"]["cameras"][CAMERA]
+            q = np.load(get("robot_state.npz"))["joint_position"]
+            video = cv2.VideoCapture(get("external_cam.mp4"))
+            video.set(cv2.CAP_PROP_POS_FRAMES, int(video.get(cv2.CAP_PROP_FRAME_COUNT)) - 1)
+            ok, frame = video.read()
+            key = f"{source}_{outcome}"
+            cv2.imwrite(str(A / f"rollout_{key}.jpg"), frame, [cv2.IMWRITE_JPEG_QUALITY, 93])
+            paths[f"{key}/tcp"] = np.array([robot.tcp_pose(x)[:3, 3] for x in q], np.float32)
+            paths[f"{key}/K"], paths[f"{key}/T"] = np.array(cam["K"]), np.array(cam["T_base_camera"])
+            result = meta["result"]
+            about[key] = {"deployment": deployment, "episode": episode, "official": result.get("official"),
+                          "subgoals": result.get("subgoals"), "steps": len(q)}
+            print(key, about[key])
+    np.savez(A / "rollouts.npz", **paths)
+    (A / "rollouts.json").write_text(json.dumps(about, indent=1))
 
 
 if __name__ == "__main__":
