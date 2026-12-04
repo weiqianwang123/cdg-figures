@@ -171,7 +171,7 @@ for x, v in zip(AE, ("1.25", "-0.7")):
     c.box(x - 0.055, PILL[1] + 0.03, 0.11, 0.08, tint(GOLD, 0.45), "none", lw=0, z=5, round=True)
     c.text(x, PILL[1] + 0.07, v, color=GOLD, fontsize=3.4)
     for y0, y1 in ((ET - 0.215, ROWS[0] + TH_ / 2), (ROWS[0] - TH_ / 2, ROWS[1] + TH_ / 2),
-                   (ROWS[1] - TH_ / 2, PILL[1] + PILL[3] + 0.115)):           # noise, down through the expert
+                   (ROWS[1] - TH_ / 2, PILL[1] + PILL[3] + 0.085)):           # noise, down through the expert
         c.arrow((x, y0 - 0.01), (x, y1 + 0.015), color=TEAL, lw=0.5, scale=4, z=3.5)   # under the bar
 LB = (EX + 0.06, PILL[1] - 0.04, 0.50, 0.22)                                   # the loss, where the data arrives
 c.box(*LB, "white", BLUE, lw=0.6, z=4)
