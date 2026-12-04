@@ -54,8 +54,8 @@ def separator(x):
 
 # a) the feature read off the pretraining data: its joint-motion windows and their distribution
 for k in range(3):
-    c.image(A / f"droid_{k}.jpg", 0.05 + 0.06 * k, FY + FH - 0.27 - 0.045 * k, 0.48, 0.27, z=3 + k)
-label(0.05, TOP, "pretraining data", MUTED, ha="left", fontweight="normal")
+    c.image(A / f"droid_{k}.jpg", 0.20 + 0.06 * k, FY + FH - 0.27 - 0.045 * k, 0.48, 0.27, z=3 + k)
+label(0.50, TOP, "pretraining data", MUTED, fontweight="normal")
 c.arrow((0.50, 0.86), (0.50, 0.80), lw=0.8)
 W = np.load(A / "windows.npz")                                               # three of its joint windows
 SY, SH = 0.66, 0.12
@@ -68,11 +68,11 @@ for k, key in enumerate(W.files):
         spark.plot(t, q[:, j], color=MUTED, lw=0.35, alpha=0.7)
 spark.set_xlim(-0.05, 2.95); spark.set_ylim(-1.25, 1.25); spark.axis("off")
 c.raster(0.07, SY, 0.86, SH)
-c.text(0.50, 0.615, "joint-motion windows", color=MUTED, fontsize=4.2)
-c.arrow((0.50, 0.58), (0.50, 0.52), lw=0.8)
-c.bell(c.ax, 0.10, 0.80, 0.33, 0.17, 0.5, TEAL)                                # their distribution, plain
-c.raster(0.08, 0.32, 0.84, 0.20)
-label(0.50, 0.27, "motion distribution", TEAL)
+c.text(0.50, 0.62, "joint-motion windows", color=MUTED, fontsize=4.2)
+c.arrow((0.50, 0.565), (0.50, 0.505), lw=0.8)
+c.bell(c.ax, 0.10, 0.80, 0.32, 0.16, 0.5, TEAL)                                # their distribution, plain
+c.raster(0.08, 0.31, 0.84, 0.19)
+label(0.50, 0.26, "motion distribution", TEAL)
 c.text(0.50, LABEL, "a) the feature", fontsize=6.0)
 separator(1.02)
 
@@ -84,12 +84,12 @@ label(X + FW / 2, TOP, "one demonstration", HUMAN)
 c.overlay_text(X + 0.04, FY + 0.05, r"$\times$1", color=HUMAN, fontsize=6.5, fontweight="bold", ha="left",
                va="bottom", bbox=dict(boxstyle="square,pad=0.18", fc="white", ec=HUMAN, lw=0.6, alpha=0.95))
 arrow(0.94, X - 0.03, 0.40, TEAL)                                              # the feature, into the objective
-c.text(X, 0.49, "objective:", color=TEAL, fontsize=5.4, fontweight="bold", ha="left")
-c.text(X, 0.355, "succeed, and\nmove within it", color=TEAL, fontsize=5.0, ha="left", multialignment="left",
+c.text(X, 0.505, "objective:", color=TEAL, fontsize=5.4, fontweight="bold", ha="left")
+c.text(X, 0.345, "succeed, and\nmove within it", color=TEAL, fontsize=5.0, ha="left", multialignment="left",
        linespacing=1.1)
 AX, AW = X + FW + 0.20, 0.76
 arrow(X + FW + 0.03, AX - 0.03)
-c.ax.plot([X + FW + 0.03, AX - 0.10, AX - 0.10], [0.40, 0.40, MID - 0.14], color=INK, lw=0.8, zorder=8,
+c.ax.plot([X + 0.56, AX - 0.10, AX - 0.10], [0.40, 0.40, MID - 0.14], color=INK, lw=0.8, zorder=8,
           solid_joinstyle="miter")                                              # the objective, into the agent
 arrow(AX - 0.10, AX - 0.03, MID - 0.14)
 box(AX, MID - 0.21, AW, 0.42, PURPLE, PURPLE_FILL, "coding\nagent", 6.2)
@@ -97,14 +97,14 @@ c.text(AX + AW / 2, 0.675, "its tools", color=MUTED, fontsize=4.2)
 CH = 0.088
 for k, tool in enumerate(("real-to-sim", "segmentation", "pose estimation", "motion planner")):
     box(AX, 0.635 - CH - k * (CH + 0.012), AW, CH, PURPLE, PURPLE_FILL, tool, 4.4)
-box(AX, 0.635 - 4 * (CH + 0.012) - 0.045, AW, 0.045, PURPLE, PURPLE_FILL, "...", 4.4)   # and others
+box(AX, 0.635 - 4 * (CH + 0.012) - 0.06, AW, 0.06, PURPLE, PURPLE_FILL, "...", 4.4)     # and others
 c.text((X + AX + AW) / 2, LABEL, "b) the agent", fontsize=6.0)
-separator(AX + AW + 0.10)
+separator(AX + AW + 0.07)
 
 # c) the program in its own simulator: an early version and the final one, their motion distributions
 X = AX + AW + 0.20
-arrow(AX + AW + 0.03, X - 0.09)
-c.box(X - 0.06, 0.15, 2 * FW + 0.30, TOP + 0.05 - 0.15, "#F5F5F5", "#BDBDBD", lw=0.7, z=1)
+arrow(AX + AW + 0.03, X - 0.08)
+c.box(X - 0.06, 0.125, 2 * FW + 0.30, TOP + 0.05 - 0.125, "#F5F5F5", "#BDBDBD", lw=0.7, z=1)
 for name, x, color, text in (("v3", X, RED, "version 3"), ("v34", X + FW + 0.18, TEAL, "version 34")):
     sub = c.frame(A / f"sim_{name}_start.png", x, FY, FW, FH, CROP)
     dotted(sub, S[f"{name}/tcp"], S[f"{name}/K"], S[f"{name}/T"], CROP, color)
@@ -130,7 +130,7 @@ arrow(CR + 0.03, X - 0.03)
 sub = c.frame(A / "real_start.jpg", X, FY, FW, FH, CROP_REAL)
 dotted(sub, S["real/tcp"], S["real/K"], S["real/T"], CROP_REAL, TEAL)
 label(X + FW / 2, TOP, "real robot", TEAL)
-DY = 0.27                                                                   # the stacks' lowest disc
+DY = 0.23                                                                   # the stacks' lowest disc
 c.arrow((X + 0.13, FY - 0.03), (X + 0.13, DY + 0.25), lw=0.8)
 for k, failed in enumerate((False, False, True, False, False, False)):     # what was collected ...
     c.disk(X + 0.13, DY + 0.038 * k, 0.24, 0.058, RED_FILL if failed else TEAL_FILL, RED if failed else TEAL,
@@ -138,7 +138,8 @@ for k, failed in enumerate((False, False, True, False, False, False)):     # wha
 c.arrow((X + 0.28, DY + 0.095), (X + 0.44, DY + 0.095), lw=0.8)
 for k in range(5):                                                         # ... and what is kept
     c.disk(X + 0.58, DY + 0.038 * k, 0.24, 0.058, TEAL_FILL, TEAL, z=3 + k)
-c.text(X + 0.36, DY - 0.095, "failures and\nidle frames dropped", color=RED, fontsize=3.9, linespacing=1.1)
+c.text(X + 0.22, 0.545, "- failures\n- idle frames", color=RED, fontsize=4.0, ha="left", multialignment="left",
+       linespacing=1.1)
 c.text(X + FW / 2, LABEL, "d) robot data", fontsize=6.0)
 separator(X + FW + 0.10)
 
@@ -154,28 +155,28 @@ c.text(EX + EW / 2, ET - 0.075, "base model", color=BLUE, fontsize=5.6)
 TOK, TH_, M = 0.11, 0.05, 0.10                                                # a token, and the side margin
 BB = [EX + M + TOK / 2 + 0.19 * k for k in range(3)]                          # the backbone's columns
 AE = [EX + EW - M - 0.06 - TOK / 2 - 0.19 * k for k in (1, 0)]                # the action expert's
-ROWS = (ET - 0.33, ET - 0.65)
+ROWS = (ET - 0.36, ET - 0.70)
 for y in ROWS:
     for x in BB:
         c.box(x - TOK / 2, y - TH_ / 2, TOK, TH_, BLUE_FILL, BLUE, lw=0.5, z=4, round=True)
     for x in AE:
         c.box(x - TOK / 2, y - TH_ / 2, TOK, TH_, TEAL_FILL, TEAL, lw=0.5, z=4, round=True)
-c.box(EX + 0.05, ET - 0.56, EW - 0.10, 0.14, "white", "none", lw=0, z=4)       # the bar between the rows
-c.text((BB[0] + BB[-1]) / 2, ET - 0.49, "VLM backbone", color=BLUE, fontsize=3.9)
-c.text((AE[0] + AE[-1]) / 2, ET - 0.49, "action expert", color=TEAL, fontsize=3.9)
-c.text((AE[0] + AE[-1]) / 2, ET - 0.175, "noise", color=MUTED, fontsize=4.0)
-PILL = (AE[0] - 0.11, DY + 0.095 - 0.07, AE[-1] - AE[0] + 0.22, 0.14)         # the actions, out of the expert
+c.box(EX + 0.05, ET - 0.60, EW - 0.10, 0.14, "white", "none", lw=0, z=4)       # the bar between the rows
+c.text((BB[0] + BB[-1]) / 2, ET - 0.53, "VLM backbone", color=BLUE, fontsize=3.9)
+c.text((AE[0] + AE[-1]) / 2, ET - 0.53, "action expert", color=TEAL, fontsize=3.9)
+c.text((AE[0] + AE[-1]) / 2, ET - 0.20, "noise", color=MUTED, fontsize=4.0)
+PILL = (AE[0] - 0.12, DY + 0.095 - 0.07, AE[-1] - AE[0] + 0.24, 0.14)         # the actions, out of the expert
 c.box(*PILL, GOLD_FILL, "none", lw=0, z=4, round=True)
 c.text(PILL[0] + PILL[2] / 2, PILL[1] + PILL[3] + 0.05, "actions", color=MUTED, fontsize=3.9)
 for x, v in zip(AE, ("1.25", "-0.7")):
-    c.box(x - 0.055, PILL[1] + 0.03, 0.11, 0.08, tint(GOLD, 0.45), "none", lw=0, z=5, round=True)
-    c.text(x, PILL[1] + 0.07, v, color=GOLD, fontsize=3.4)
-    for y0, y1 in ((ET - 0.215, ROWS[0] + TH_ / 2), (ROWS[0] - TH_ / 2, ROWS[1] + TH_ / 2),
+    c.box(x - 0.065, PILL[1] + 0.03, 0.13, 0.08, tint(GOLD, 0.45), "none", lw=0, z=5, round=True)
+    c.text(x, PILL[1] + 0.07, v, color=GOLD, fontsize=3.2)
+    for y0, y1 in ((ET - 0.24, ROWS[0] + TH_ / 2), (ROWS[0] - TH_ / 2, ROWS[1] + TH_ / 2),
                    (ROWS[1] - TH_ / 2, PILL[1] + PILL[3] + 0.085)):           # noise, down through the expert
         c.arrow((x, y0 - 0.01), (x, y1 + 0.015), color=TEAL, lw=0.5, scale=4, z=3.5)   # under the bar
-LB = (EX + 0.06, PILL[1] - 0.04, 0.50, 0.22)                                   # the loss, where the data arrives
+LB = (BB[0] - TOK / 2, PILL[1] - 0.04, 0.50, 0.22)                             # the loss, where the data arrives
 c.box(*LB, "white", BLUE, lw=0.6, z=4)
-c.text(LB[0] + LB[2] / 2, LB[1] + LB[3] / 2, "flow-matching\nloss", color=BLUE, fontsize=4.0, linespacing=1.1)
+c.text(LB[0] + LB[2] / 2, LB[1] + LB[3] / 2, "flow-matching\nloss", color=BLUE, fontsize=3.9, linespacing=1.1)
 c.arrow((PILL[0] - 0.02, PILL[1] + PILL[3] / 2), (LB[0] + LB[2] + 0.02, PILL[1] + PILL[3] / 2), color=INK,
         lw=0.6)
 c.text(EX + EW / 2, LABEL, "e) fine-tune", fontsize=6.0)
