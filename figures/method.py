@@ -92,12 +92,12 @@ arrow(X + FW + 0.03, AX - 0.03)
 c.ax.plot([X + FW + 0.03, AX - 0.10, AX - 0.10], [0.40, 0.40, MID - 0.14], color=INK, lw=0.8, zorder=8,
           solid_joinstyle="miter")                                              # the objective, into the agent
 arrow(AX - 0.10, AX - 0.03, MID - 0.14)
-box(AX, MID - 0.29, AW, 0.58, PURPLE, PURPLE_FILL, "coding\nagent", 6.4)
-c.text(AX + AW / 2, 0.598, "its tools", color=MUTED, fontsize=4.0)
-CH = 0.07
+box(AX, MID - 0.21, AW, 0.42, PURPLE, PURPLE_FILL, "coding\nagent", 6.2)
+c.text(AX + AW / 2, 0.675, "its tools", color=MUTED, fontsize=4.2)
+CH = 0.088
 for k, tool in enumerate(("real-to-sim", "segmentation", "pose estimation", "motion planner")):
-    box(AX, 0.545 - CH - k * (CH + 0.01), AW, CH, PURPLE, PURPLE_FILL, tool, 4.0)
-box(AX, 0.545 - 4 * (CH + 0.01) - 0.04, AW, 0.04, PURPLE, PURPLE_FILL, "...", 4.0)     # and others
+    box(AX, 0.635 - CH - k * (CH + 0.012), AW, CH, PURPLE, PURPLE_FILL, tool, 4.4)
+box(AX, 0.635 - 4 * (CH + 0.012) - 0.045, AW, 0.045, PURPLE, PURPLE_FILL, "...", 4.4)   # and others
 c.text((X + AX + AW) / 2, LABEL, "b) the agent", fontsize=6.0)
 separator(AX + AW + 0.10)
 
