@@ -10,8 +10,7 @@ What it writes:
   camera's calibration, and every 3-6 s joint window as a vector of the both-stats measure's standardized
   descriptors (time and shape parts, each weighted and scaled as the measure costs it, so that its squared
   length is the measure's cost), with its cost; the same for the measure's held-out DROID windows ("pre").
-- median_<source>.jpg: the first exterior frame of each source's median-length episode; shown_<source>.jpg the
-  same of the episode Fig. 1 shows (SHOWN, else the median one; "shown_index" in space.json).
+- median_<source>.jpg: the first exterior frame of each source's median-length episode.
 - sim_paths.npz, sim_v3_start.png, sim_v34_start.png: the gripper path of version 3 and of the final
   version (34) on the same scene (seed 0) in the agent's simulator, with the simulator's exterior camera
   (the real one's calibration; its frames shifted to it, see principal_fixed).
@@ -41,8 +40,6 @@ SOURCES = {                                  # hook toys' real-world data, under
     "program": "hook_toys_v2_program",
     "aligned": "hook_toys_v2_program_codex_both_stats_1201_15hz",
 }
-SHOWN = {"human": "2026-11-28_22-48-09"}    # Fig. 1's human episode: the demonstration the synthesis was
-                                             # given (captures/real_hook_toys_v2_demo is this recording)
 SYNTHESIS = "real_hook_toys_v2_codex_both_stats_1201"   # the aligned program's synthesis
 RUNS = {"v3": "v3_0", "v34": "regress34_0"}              # its versions shown, on seed 0 (the scene of
                                                          # the demonstration, the real layouts' closest)
@@ -143,12 +140,9 @@ def space(cdg):
         out[f"{name}/v"], out[f"{name}/cost"] = np.array(vs), np.array(cs)
         lengths = [len(out[f"{name}/{i}/tcp"]) for i in range(len(found))]
         median = list(found)[int(np.argsort(lengths)[len(found) // 2])]
-        shown = SHOWN.get(name, median)
-        for stem, episode in (("median", median), ("shown", shown)):
-            _, frame = cv2.VideoCapture(str(found[episode]("external_cam.mp4"))).read()
-            cv2.imwrite(str(A / f"{stem}_{name}.jpg"), frame, [cv2.IMWRITE_JPEG_QUALITY, 93])
+        _, frame = cv2.VideoCapture(str(found[median]("external_cam.mp4"))).read()
+        cv2.imwrite(str(A / f"median_{name}.jpg"), frame, [cv2.IMWRITE_JPEG_QUALITY, 93])
         meta[name] = {"collection": collection, "episodes": len(found), "median_episode": median,
-                      "shown_episode": shown, "shown_index": list(found).index(shown),
                       "in_distribution": float(np.mean(np.array(cs) <= ruler.threshold))}
         print(name, meta[name])
     np.savez_compressed(A / "space.npz", **out)

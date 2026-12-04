@@ -5,24 +5,18 @@
   "collection": "hook_toys_v2",
   "episodes": 30,
   "median_episode": "2026-11-28_23-07-33",
-  "shown_episode": "2026-11-28_22-48-09",
-  "shown_index": 0,
   "in_distribution": 0.9210526315789473
  },
  "program": {
   "collection": "hook_toys_v2_program",
   "episodes": 30,
   "median_episode": "2026-12-01_19-49-08",
-  "shown_episode": "2026-12-01_19-49-08",
-  "shown_index": 12,
   "in_distribution": 0.514670896114195
  },
  "aligned": {
   "collection": "hook_toys_v2_program_codex_both_stats_1201_15hz",
   "episodes": 30,
   "median_episode": "2026-12-02_22-15-33",
-  "shown_episode": "2026-12-02_22-15-33",
-  "shown_index": 2,
   "in_distribution": 0.8735332464146024
  }
 }
