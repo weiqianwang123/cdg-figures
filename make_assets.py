@@ -6,7 +6,7 @@ figure scripts.
 
 What it writes:
 - space.npz, space.json: hook toys' real-world data from three sources (human teleoperation, the program,
-  the aligned program; SOURCES): every episode's gripper (TCP) path from the recorded joints, the exterior
+  the aligned program; SOURCES; CDG's outputs, and the Hub for episodes not there): every episode's gripper (TCP) path from the recorded joints, the exterior
   camera's calibration, and every 3-6 s joint window as a vector of the both-stats measure's standardized
   descriptors (time and shape parts, each weighted and scaled as the measure costs it, so that its squared
   length is the measure's cost), with its cost; the same for the measure's held-out DROID windows ("pre").
@@ -73,6 +73,28 @@ def tcp(joints):
     return np.array([robot.tcp_pose(q)[:3, 3] for q in joints], np.float32)
 
 
+def episodes(cdg, collection):
+    """A collection's successful episodes, sorted by name, each as a function from a file's name to its path:
+    from CDG's outputs/collections where it is there, else from the Hub (a file fetched when asked for)."""
+    from huggingface_hub import HfApi, hf_hub_download
+    from huggingface_hub.errors import EntryNotFoundError
+
+    folder = f"collections/{collection}/success"
+    local = cdg / "outputs" / folder
+    here = {p.name: p for p in local.iterdir()} if local.exists() else {}
+    try:
+        hub = [f.path.rsplit("/", 1)[1] for f in HfApi().list_repo_tree(HUB, path_in_repo=folder, repo_type="dataset")]
+    except EntryNotFoundError:
+        hub = []
+
+    def files(episode):
+        if episode in here:
+            return lambda name: here[episode] / name
+        return lambda name: Path(hf_hub_download(HUB, f"{folder}/{episode}/{name}", repo_type="dataset"))
+
+    return {e: files(e) for e in sorted(set(here) | set(hub))}
+
+
 def space(cdg):
     """space.npz, space.json, median_<source>.jpg."""
     import cv2
@@ -104,11 +126,11 @@ def space(cdg):
             vs.append(v); cs.append(ruler.cost_of(pre["joints"][a:b]))
     out["pre/v"], out["pre/cost"] = np.array(vs), np.array(cs)
     for name, collection in SOURCES.items():
-        episodes = sorted((cdg / "outputs/collections" / collection / "success").iterdir())
+        found = episodes(cdg, collection)
         vs, cs = [], []
-        for i, ep in enumerate(episodes):
-            q = np.load(ep / "robot_state.npz")["joint_position"]
-            cam = json.loads((ep / "_meta.json").read_text())["camera_calibration"]["cameras"][CAMERA]
+        for i, get in enumerate(found.values()):
+            q = np.load(get("robot_state.npz"))["joint_position"]
+            cam = json.loads(get("_meta.json").read_text())["camera_calibration"]["cameras"][CAMERA]
             out[f"{name}/{i}/tcp"] = tcp(q)
             out[f"{name}/K"], out[f"{name}/T"] = np.array(cam["K"]), np.array(cam["T_base_camera"])
             for w in grid(np.asarray(q, np.float32), ruler.arms, "episode", 0, 0):
@@ -116,11 +138,11 @@ def space(cdg):
                 if v is not None:
                     vs.append(v); cs.append(ruler.cost_of(w.joints))
         out[f"{name}/v"], out[f"{name}/cost"] = np.array(vs), np.array(cs)
-        lengths = [len(out[f"{name}/{i}/tcp"]) for i in range(len(episodes))]
-        median = episodes[int(np.argsort(lengths)[len(episodes) // 2])]
-        ok, frame = cv2.VideoCapture(str(median / "external_cam.mp4")).read()
+        lengths = [len(out[f"{name}/{i}/tcp"]) for i in range(len(found))]
+        median = list(found)[int(np.argsort(lengths)[len(found) // 2])]
+        _, frame = cv2.VideoCapture(str(found[median]("external_cam.mp4"))).read()
         cv2.imwrite(str(A / f"median_{name}.jpg"), frame, [cv2.IMWRITE_JPEG_QUALITY, 93])
-        meta[name] = {"collection": collection, "episodes": len(episodes), "median_episode": median.name,
+        meta[name] = {"collection": collection, "episodes": len(found), "median_episode": median,
                       "in_distribution": float(np.mean(np.array(cs) <= ruler.threshold))}
         print(name, meta[name])
     np.savez_compressed(A / "space.npz", **out)

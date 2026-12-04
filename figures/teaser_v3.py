@@ -127,6 +127,7 @@ for name, color, label, (dx, dy), ha in (("human", HUMAN, "human", (0.06, 0.05),
                                          ("aligned", GREEN, "aligned", (0.10, 0.05), "left"),
                                          ("program", RED, "program", (0.06, -0.10), "left")):
     x, y = median(name)
+    over.add_patch(Circle((x, y), 0.03, fc="none", ec="white", lw=2.0))        # a halo, to read on the dots
     over.add_patch(Circle((x, y), 0.03, fc="none", ec=color, lw=0.9))
     over.text(x + dx, y + dy, label, color=color, fontsize=4.6, ha=ha, va="center",
               bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.8))

@@ -15,8 +15,8 @@
  },
  "aligned": {
   "collection": "hook_toys_v2_program_codex_both_stats_1201_15hz",
-  "episodes": 3,
-  "median_episode": "2026-12-02_22-14-21",
-  "in_distribution": 0.8173076923076923
+  "episodes": 30,
+  "median_episode": "2026-12-02_22-15-33",
+  "in_distribution": 0.8735332464146024
  }
 }
