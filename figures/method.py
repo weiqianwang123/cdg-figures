@@ -50,9 +50,10 @@ c.separator(0.92, 0.16, c.H - 0.04)
 # b) the coding agent, given the demonstration and the objective, with its tools
 sub = c.frame(A / "demo_start.jpg", 0.99, FY, FW, FH, CROP_REAL)
 dotted(sub, S["demo/tcp"], S["demo/K"], S["demo/T"], CROP_REAL, HUMAN)
-label(0.99 + FW / 2, TOP, "human demonstration", HUMAN)
-c.badge(A / "emoji_person.png", 1.03, FY + 0.04, 0.13)                       # the operator, with a VR headset
-c.badge(A / "emoji_goggles.png", 1.18, FY + 0.055, 0.13)
+label(0.99 + FW / 2, TOP, "one demonstration", HUMAN)
+tag = c.overlay()                                                            # just the one: a count tag
+tag.text(1.03, FY + 0.05, r"$\times$1", color=HUMAN, fontsize=6.5, fontweight="bold", ha="left", va="bottom",
+         bbox=dict(boxstyle="round,pad=0.18", fc="white", ec=HUMAN, lw=0.6, alpha=0.95))
 arrow(1.68)
 c.box(1.81, MID - 0.17, 0.48, 0.34, ORANGE_FILL, ORANGE, round=True)
 c.text(2.05, MID, "coding\nagent", color=ORANGE, fontsize=6.2, linespacing=1.05)

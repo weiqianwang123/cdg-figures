@@ -60,20 +60,21 @@ class Canvas:
         self.ax.add_patch(Ellipse((x, y), w, h, fc=fc, ec=ec, lw=0.8, zorder=z))
 
     def model(self, x, y, w, h, label, fontsize=5.2):
-        """A robot foundation model: a rounded blue box with a small network (three layers of units, joined)
-        over its label."""
+        """A robot foundation model, as DATAFARM draws its VLA: a rounded blue box with a row of tokens above
+        and below a bar that carries the label."""
         self.box(x, y, w, h, BLUE_FILL, BLUE, round=True)
-        r = 0.016
-        layers = [(x + w * fx, [y + h * (0.50 + 0.40 * (k / (n - 1) - 0.5)) for k in range(n)])
-                  for fx, n in ((0.24, 3), (0.50, 4), (0.76, 3))]
-        for (xa, ya), (xb, yb) in zip(layers[:-1], layers[1:]):
-            for a in ya:
-                for b in yb:
-                    self.ax.plot([xa, xb], [a, b], color=BLUE, lw=0.25, alpha=0.55, zorder=3.5)
-        for xl, ys in layers:
-            for yl in ys:
-                self.ax.add_patch(Circle((xl, yl), r, fc="white", ec=BLUE, lw=0.5, zorder=4))
-        self.text(x + w / 2, y + h * 0.16, label, color=BLUE, fontsize=fontsize)
+        n, pw, ph = 4, 0.075, 0.042
+        gx = (w - 0.08) / n
+        for row in (0.80, 0.20):
+            for k in range(n):
+                px = x + 0.04 + gx * (k + 0.5) - pw / 2
+                self.ax.add_patch(FancyBboxPatch((px, y + h * row - ph / 2), pw, ph, boxstyle="round,pad=0,rounding_size=0.02",
+                                                 fc="#DCE2FF", ec=BLUE, lw=0.5, zorder=4))
+                self.ax.plot([px + pw / 2] * 2, [y + h * 0.20 + ph / 2, y + h * 0.80 - ph / 2], color=BLUE, lw=0.35,
+                             alpha=0.5, zorder=3.5)
+        self.ax.add_patch(FancyBboxPatch((x + 0.04, y + h * 0.5 - 0.075), w - 0.08, 0.15, boxstyle="round,pad=0,rounding_size=0.02",
+                                         fc="white", ec="none", zorder=4))
+        self.text(x + w / 2, y + h * 0.5, label, color=BLUE, fontsize=fontsize)
 
     def distribution(self, x, y, w, h, label, fontsize=4.4):
         """A motion distribution, the feature read off the pretraining data: a rounded green box with a
