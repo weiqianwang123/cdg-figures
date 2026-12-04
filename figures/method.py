@@ -87,14 +87,14 @@ arrow(5.60)
 for k, failed in enumerate((False, False, True, False, False, False)):     # what was collected ...
     c.disk(5.87, MID - 0.17 + 0.068 * k, 0.28, 0.085, RED_FILL if failed else GREEN_FILL,
            RED if failed else GREEN, z=3 + k)
-c.text(5.85, MID + 0.30, "collected", fontsize=4.4, color=MUTED)
+c.text(5.83, MID + 0.30, "collected", fontsize=4.4, color=MUTED)
 arrow(6.04)
 for k in range(5):                                                         # ... and what is kept
     c.disk(6.30, MID - 0.17 + 0.068 * k, 0.26, 0.082, GREEN_FILL, GREEN, z=3 + k)
-c.text(6.33, MID + 0.30, "N episodes", fontsize=4.4, color=GREEN)
+c.text(6.28, MID + 0.30, "N episodes", fontsize=4.4, color=GREEN)
 c.text(6.09, FY - 0.10, "- failures\n- idle frames", fontsize=4.2, color=MUTED, linespacing=1.05)
 c.text(5.67, LABEL, "d) real-robot data", fontsize=6.0)
-c.separator(6.51, 0.14, c.H - 0.03)
+c.separator(6.53, 0.14, c.H - 0.03)
 
 # e) fine-tuning the base foundation model
 arrow(6.47)
