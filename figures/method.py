@@ -98,7 +98,7 @@ c.separator(6.51, 0.16, c.H - 0.04)
 
 # e) fine-tuning the base foundation model
 arrow(6.47)
-c.model(6.60, MID - 0.30, 0.52, 0.60, "base model")
+c.model(6.58, MID - 0.30, 0.54, 0.60, "base\nmodel")
 c.text(7.12, LABEL, "e) fine-tune", fontsize=6.0, ha="right")
 c.fig.savefig(OUT / "method.pdf")
 c.fig.savefig(OUT / "method.png", dpi=220)

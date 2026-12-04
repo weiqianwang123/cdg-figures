@@ -88,8 +88,8 @@ for k in range(3):                          # DROID, three frames of it
     c.image(A / f"droid_{k}.jpg", x0, y0, 0.56, 0.315, z=3 + k)
 c.text(0.05, ROW_A + FH + 0.08, "pretraining data (DROID)", color=MUTED, fontsize=5.0, ha="left")
 c.arrow((0.75, ROW_A + 0.42), (0.86, ROW_A + 0.42))
-c.model(0.88, ROW_A + 0.14, 0.70, 0.56, "pretrained model", fontsize=4.8)
-c.arrow((1.23, ROW_A + 0.12), (1.23, ROW_B + FH + 0.17), color=BLUE)
+c.model(0.88, ROW_A + 0.12, 0.70, 0.60, "pretrained\nmodel")
+c.arrow((1.23, ROW_A + 0.10), (1.23, ROW_B + FH + 0.17), color=BLUE)
 c.text(1.29, ROW_A + 0.01, "fine-tune on\nN episodes:", fontsize=4.8, ha="left", multialignment="left",
        linespacing=1.15)
 TASK = (330, 110, 990, 720)                 # the task's frames, cropped to Fig. 2's aspect
