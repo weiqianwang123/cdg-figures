@@ -7,7 +7,8 @@
     c  the hypothesis and our proposal: the pretraining data's motion distribution (DROID) with each
        source's motion windows on it, each circled at its median, and the aligned program, fine-tuned on
 
-Each source's frame is the first of its median-length real episode, its gripper path a dot every six
+Each source's frame is the first of its shown real episode (the human's: the demonstration Fig. 2's
+synthesis was given; the others' median-length one), its gripper path a dot every six
 control steps, cropped as Fig. 2 crops its real-robot frame. Each row ends in the fine-tuned model on the
 robot: the last frame of one trial with the gripper's path the same way (assets/rollout_*, from
 make_assets.py; "?" until there is one) - the human row a success, the program row a failure, the aligned row
@@ -32,6 +33,7 @@ ROW_A, ROW_B = 1.22, 0.28                   # the two rows' frames, bottom
 LABEL = 0.07                                # the a)-c) labels
 SP = T.SP
 RESULTS = json.loads((A / "results.json").read_text())
+SPACE = json.loads((A / "space.json").read_text())
 MOUNTAIN = (3.27, 0.602, 5.06, 2.25)         # the surface's axes (inches), set so it spans column c's upper row
 ROLL = np.load(A / "rollouts.npz")          # the fine-tuned models' trials on the robot (make_assets.py)
 ROLLOUT = json.loads((A / "rollouts.json").read_text())
@@ -40,10 +42,10 @@ MISSED = {"hook_picked_up": "hook not picked up", "hook_touches_toy": "misses th
 
 
 def episode(name, x, y, color, label):
-    """A source's median-length real episode over its first frame, its name above."""
-    sub = c.frame(A / f"median_{name}.jpg", x, y, FW, FH, CROP, border=color, lw=1.0)
-    n = sum(1 for key in SP.files if key.startswith(f"{name}/") and key.endswith("/tcp"))
-    i = int(np.argsort([len(SP[f"{name}/{m}/tcp"]) for m in range(n)])[n // 2])
+    """A source's shown real episode (space.json: the demonstration for the human, else the median-length
+    one) over its first frame, its name above."""
+    sub = c.frame(A / f"shown_{name}.jpg", x, y, FW, FH, CROP, border=color, lw=1.0)
+    i = SPACE[name]["shown_index"]
     dotted(sub, SP[f"{name}/{i}/tcp"], SP[f"{name}/K"], SP[f"{name}/T"], CROP, color)
     if name == "human" and (A / "teleop_photo.jpg").exists():
         im = Image.open(A / "teleop_photo.jpg").convert("RGB")
