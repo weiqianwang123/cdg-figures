@@ -51,7 +51,7 @@ outputs on a machine that has them; its docstring says where each file comes fro
   human demonstration Fig. 2 shows, and the real episode closest to the final version's run, all seen from
   the same camera.
 - `windows.npz`: three of the measure's held-out DROID joint windows, Fig. 2 a)'s sparklines.
-- `results.json`: Fig. 1's success rates of the fine-tuned models (`null` = "?").
+- `results.json`: Fig. 1's successes of the fine-tuned models over `trials` real-robot trials (`null` = "?").
 - `rollout_<source>.jpg`, `rollouts.npz`, `rollouts.json`: one trial of each fine-tuned model on the robot
   (human and aligned a success, program a failure; last frame, gripper path, which trial and its subgoals),
   fetched from the Hub by `make_assets.py --only rollouts` (pick the trials in its `ROLLOUTS`); a missing one
