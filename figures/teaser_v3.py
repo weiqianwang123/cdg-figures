@@ -26,10 +26,10 @@ import teaser as T
 from canvas import A, BLUE, FRAME, FRAME_LW, TEAL, HUMAN, INK, MUTED, OUT, RED, Canvas, dotted
 
 c = Canvas(7.16, 2.22)
-FW, FH = 0.80, 0.74                         # a frame, as in Fig. 2
-CROP = (420, 190, 940, 670)                 # Fig. 2's real-robot crop, of the 1280x720 exterior camera
+FW, FH = 0.80, 0.80 * 500 / 520             # a frame, Fig. 2's width
+CROP = (420, 190, 940, 690)                 # of the 1280x720 exterior camera; 20 px lower than Fig. 2's
 ROW_A, ROW_B = 1.22, 0.28                   # the two rows' frames, bottom
-LABEL = 0.07                                # the a)-c) labels
+LABEL = 0.08                                # the a)-c) labels
 SP = T.SP
 RESULTS = json.loads((A / "results.json").read_text())
 MOUNTAIN = (3.27, 0.602, 5.06, 2.25)         # the surface's axes (inches), set so it spans column c's upper row
@@ -50,7 +50,7 @@ def episode(name, x, y, color, label):
         iw = 0.32
         ih = iw * im.size[1] / im.size[0]
         c.image(A / "teleop_photo.jpg", x + FW - iw - 0.02, y + 0.02, iw, ih, z=12)
-    c.text(x + FW / 2, y + FH + 0.08, label, color=INK, fontsize=5.6)
+    c.text(x + FW / 2, y + FH + 0.075, label, color=INK, fontsize=5.6)
 
 
 def fine_tune(x, y, name, color):
@@ -71,8 +71,8 @@ def fine_tune(x, y, name, color):
         c.text(rx + FW / 2, mid, "?", color=MUTED, fontsize=8.0)
         words = r"$\times$ failure"
     top.text(rx + 0.03, y + FH - 0.04, words, color="white", fontsize=4.4, ha="left", va="top",
-             bbox=dict(boxstyle="square,pad=0.1", fc=INK, ec="none", alpha=0.7))
-    c.text(rx + FW / 2, y + FH + 0.08, "On the robot", color=INK, fontsize=4.8)
+             bbox=dict(boxstyle="square,pad=0.22", fc=INK, ec="none", alpha=0.95))
+    c.text(rx + FW / 2, y + FH + 0.075, "On the robot", color=INK, fontsize=4.8)
     won, n = RESULTS.get(name), RESULTS["trials"]
     nx = rx + FW + 0.22
     c.text(nx, mid + 0.06, "?" if won is None else f"{100 * won / n:.0f}%", color=INK, fontsize=7.5)
@@ -85,23 +85,23 @@ top = c.overlay()                           # labels over frames
 for k in range(3):                          # DROID, three frames of it
     x0, y0 = 0.05 + 0.05 * k, ROW_A + 0.36 - 0.045 * k
     c.image(A / f"droid_{k}.jpg", x0, y0, 0.56, 0.315, z=3 + k)
-c.text(0.05, ROW_A + FH + 0.08, "Pretraining data", color=INK, fontsize=5.0, ha="left")
-c.arrow((0.75, ROW_A + 0.42), (0.86, ROW_A + 0.42))
-c.model(0.88, ROW_A + 0.12, 0.70, 0.60, "Pretrained\nmodel")
-c.arrow((1.23, ROW_A + 0.10), (1.23, ROW_B + FH + 0.17), color=BLUE)
-c.text(1.29, ROW_A + 0.01, "Fine-tune on\nN episodes:", fontsize=4.8, ha="left", multialignment="left",
-       linespacing=1.15)
-TASK = (330, 110, 990, 720)                 # the task's frames, cropped to Fig. 2's aspect
-TW = 0.79
+c.text(0.05, ROW_A + FH + 0.075, "Pretraining data", color=INK, fontsize=5.0, ha="left")
+c.arrow((0.75, ROW_A + 0.47), (0.86, ROW_A + 0.47))
+c.model(0.88, ROW_A + 0.17, 0.70, 0.60, "Pretrained\nmodel")      # centred on the stack
+TASK = (343, 110, 977, 720)                 # the task's frames, cropped to the other frames' aspect
+TW = FW
 TH = TW * (TASK[3] - TASK[1]) / (TASK[2] - TASK[0])
+c.arrow((1.23, ROW_A + 0.15), (1.23, ROW_B + TH + 0.18), color=BLUE)
+c.text(1.29, ROW_A + 0.06, "Fine-tune on\nN episodes:", fontsize=4.8, ha="left", multialignment="left",
+       linespacing=1.15)
 for k, stem in enumerate(("start", "end")):
     x0 = 0.05 + k * (TW + 0.05)
     c.frame(A / "domains" / f"hook_{stem}.jpg", x0, ROW_B, TW, TH, TASK)
     top.text(x0 + 0.03, ROW_B + TH - 0.04, stem.capitalize(), color="white", fontsize=4.4, ha="left", va="top",
              bbox=dict(boxstyle="square,pad=0.1", fc=INK, ec="none", alpha=0.7))
-c.text(0.86, ROW_B + TH + 0.08, '"Bring the toy onto the square with the hook"', color=INK, fontsize=4.5,
+c.text(0.86, ROW_B + TH + 0.08, '"Bring the toy onto the square with the hook"', color=INK, fontsize=4.3,
        style="italic")
-c.text(0.86, LABEL, "(a) Problem Setting", fontsize=6.0)
+c.text(0.90, LABEL, "(a) Problem Setting", fontsize=6.0)
 
 # ---------------------------------------------------------------- b) human data and program data
 X2 = 1.92
@@ -110,7 +110,7 @@ episode("human", X2, ROW_A, HUMAN, "Human teleoperation")
 fine_tune(X2 + FW, ROW_A, "human", HUMAN)
 episode("program", X2, ROW_B, RED, "Coding-agent program")
 fine_tune(X2 + FW, ROW_B, "program", RED)
-c.text(X2 + 1.18, c.H - 0.08, "Why does program data fine-tune worse than teleoperation?", color=INK, fontsize=4.6)
+c.text(X2 + 1.18, c.H - 0.06, "Why does program data fine-tune worse than teleoperation?", color=INK, fontsize=4.6)
 c.text(X2 + 1.18, LABEL, "(b) Research Question", fontsize=6.0)
 
 # ---------------------------------------------------------------- c) the hypothesis, and our proposal
@@ -125,15 +125,15 @@ for name, color, label, (dx, dy), ha in (("human", HUMAN, "Human", (0.06, 0.05),
     over.add_patch(Circle((x, y), 0.03, fc="none", ec="white", lw=2.0))        # a halo, to read on the dots
     over.add_patch(Circle((x, y), 0.03, fc="none", ec=color, lw=0.9))
     over.text(x + dx, y + dy, label, color=INK, fontsize=4.6, ha=ha, va="center",
-              bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.8))
+              bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.92))
 x, y = median("pre")                         # DROID's own windows: the mountain, labelled on its flank
 over.annotate("Pretraining\ndata", xy=(x - 0.16, y - 0.16), xytext=(4.55, ROW_A + 0.55),
               fontsize=4.6, color=INK, ha="left", va="center", multialignment="left",
               arrowprops=dict(arrowstyle="-", color="#6B7A90", lw=0.5, shrinkA=0, shrinkB=2))
-c.text(5.77, c.H - 0.08, "Hypothesis: program motion should lie in the pretraining distribution",
+c.text(5.77, c.H - 0.06, "Hypothesis: program motion should lie in the pretraining distribution",
        color=INK, fontsize=4.6)
 episode("aligned", X3, ROW_B, TEAL, "Aligned program (ours)")
 fine_tune(X3 + FW, ROW_B, "aligned", TEAL)
-c.text(5.80, LABEL, "(c) Hypothesis and Proposal", fontsize=6.0)
+c.text(5.77, LABEL, "(c) Hypothesis and Proposal", fontsize=6.0)
 c.fig.savefig(OUT / "teaser_v3.pdf")
 c.fig.savefig(OUT / "teaser_v3.png", dpi=220)

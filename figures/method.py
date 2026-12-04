@@ -44,8 +44,13 @@ def label(x, y, s, color, **kw):
 
 
 def box(x, y, w, h, color, fill, s, fontsize=5.6):
+    """A bordered box with its label centred; a one-line label set by its baseline, its capitals about centred
+    and its descenders clear of the border."""
     c.box(x, y, w, h, fill, color, lw=BW)
-    c.text(x + w / 2, y + h / 2, s, color=INK, fontsize=fontsize, linespacing=1.05)
+    if "\n" in s or s == "...":            # the dots sit on the baseline: centred as a glyph
+        c.text(x + w / 2, y + h / 2, s, color=INK, fontsize=fontsize, linespacing=1.05)
+    else:
+        c.text(x + w / 2, y + h / 2 - 0.27 * fontsize / 72, s, color=INK, fontsize=fontsize, va="baseline")
 
 
 def separator(x):
@@ -56,7 +61,7 @@ def separator(x):
 for k in range(3):
     c.image(A / f"droid_{k}.jpg", 0.20 + 0.06 * k, FY + FH - 0.27 - 0.045 * k, 0.48, 0.27, z=3 + k)
 label(0.50, TOP, "Pretraining data", INK)
-c.arrow((0.50, 0.86), (0.50, 0.80), lw=0.8)
+c.arrow((0.50, 0.875), (0.50, 0.80), lw=0.8)
 W = np.load(A / "windows.npz")                                               # three of its joint windows
 SY, SH = 0.66, 0.12
 spark = c.fig.add_axes([0.07 / c.W, SY / c.H, 0.86 / c.W, SH / c.H])
@@ -69,10 +74,10 @@ for k, key in enumerate(W.files):
 spark.set_xlim(-0.05, 2.95); spark.set_ylim(-1.25, 1.25); spark.axis("off")
 c.raster(0.07, SY, 0.86, SH)
 c.text(0.50, 0.62, "Joint-motion windows", color=INK, fontsize=4.2)
-c.arrow((0.50, 0.565), (0.50, 0.505), lw=0.8)
-c.bell(c.ax, 0.10, 0.80, 0.32, 0.16, 0.5, TEAL)                                # their distribution, plain
-c.raster(0.08, 0.31, 0.84, 0.19)
-label(0.50, 0.26, "Motion distribution", INK)
+c.arrow((0.50, 0.57), (0.50, 0.49), lw=0.8)
+c.bell(c.ax, 0.10, 0.80, 0.31, 0.16, 0.5, TEAL)                                # their distribution, plain
+c.raster(0.08, 0.30, 0.84, 0.19)
+label(0.50, 0.25, "Motion distribution", INK)
 c.text(0.50, LABEL, "(a) Objective", fontsize=6.0)
 separator(1.02)
 
@@ -93,7 +98,7 @@ c.ax.plot([X + 0.30, AX - 0.13, AX - 0.13], [0.19, 0.19, MID - 0.08], color=INK,
           solid_joinstyle="miter")                                              # the objective, into the agent
 arrow(AX - 0.13, AX - 0.03, MID - 0.08)
 box(AX, FY + FH - 0.44, AW, 0.42, PURPLE, PURPLE_FILL, "Coding\nagent", 6.2)
-c.text(AX + AW / 2, 0.745, "Tools", color=INK, fontsize=4.4)
+c.text(AX + AW / 2, 0.76, "Tools", color=INK, fontsize=4.4)
 CH = 0.10
 for k, tool in enumerate(("Real-to-sim", "Segmentation", "Pose estimation", "Motion planner")):
     box(AX, 0.705 - CH - k * (CH + 0.012), AW, CH, PURPLE, PURPLE_FILL, tool, 4.6)
@@ -108,15 +113,15 @@ c.box(X - 0.06, 0.125, 2 * FW + 0.30, TOP + 0.05 - 0.125, "#F5F5F5", "#BDBDBD", 
 for name, x, color, text in (("v3", X, RED, "Version 3"), ("v34", X + FW + 0.18, TEAL, "Version 34")):
     sub = c.frame(A / f"sim_{name}_start.png", x, FY, FW, FH, CROP)
     dotted(sub, S[f"{name}/tcp"], S[f"{name}/K"], S[f"{name}/T"], CROP, color)
-    label(x + FW / 2, TOP, text, INK)
+    label(x + FW / 2, TOP - 0.008, text, INK)        # a hair lower, clear of the box
 arrow(X + FW + 0.03, X + FW + 0.15)
 SX, SW, SY2, SH2 = X + 0.06, 2 * FW + 0.06, 0.25, 0.20                       # the sketch
 c.ax.plot([SX, SX + SW], [SY2, SY2], color="#BDBDBD", lw=0.5, zorder=3)
 c.bell(c.ax, SX, SW, SY2, SH2, 0.30, MUTED, ls=(0, (2, 1.5)), fill=False, lw=0.6)   # the pretraining data's
 c.bell(c.ax, SX, SW, SY2, SH2, 0.70, RED)                                           # version 3's, off it
 c.bell(c.ax, SX, SW, SY2, SH2, 0.36, TEAL)                                          # version 34's, within it
-c.arrow((SX + SW * 0.70 - 0.03, SY2 + SH2 + 0.035), (SX + SW * 0.36 + 0.04, SY2 + SH2 + 0.035), lw=0.6)
-c.text(SX + 0.02, SY2 + SH2 + 0.075, "Pretraining data", color=INK, fontsize=4.2, ha="left")
+c.arrow((SX + SW * 0.70 - 0.03, SY2 + SH2 + 0.025), (SX + SW * 0.36 + 0.06, SY2 + SH2 + 0.025), lw=0.6)
+c.text(SX + 0.02, SY2 + SH2 + 0.085, "Pretraining data", color=INK, fontsize=4.2, ha="left")
 c.text(SX + SW * 0.70, SY2 - 0.06, "Version 3", color=INK, fontsize=4.2)
 c.text(SX + SW * 0.36, SY2 - 0.06, "Version 34", color=INK, fontsize=4.2)
 c.raster(SX - 0.02, SY2 - 0.01, SW + 0.04, SH2 + 0.05)
@@ -167,14 +172,14 @@ c.text((AE[0] + AE[-1]) / 2, ET - 0.53, "Action expert", color=INK, fontsize=3.9
 c.text((AE[0] + AE[-1]) / 2, ET - 0.20, "Noise", color=INK, fontsize=4.0)
 PILL = (AE[0] - 0.12, DY + 0.095 - 0.07, AE[-1] - AE[0] + 0.24, 0.14)         # the actions, out of the expert
 c.box(*PILL, GOLD_FILL, "none", lw=0, z=4, round=True)
-c.text(PILL[0] + PILL[2] / 2, PILL[1] + PILL[3] + 0.05, "Actions", color=INK, fontsize=3.9)
+c.text(PILL[0] + PILL[2] / 2, PILL[1] + PILL[3] + 0.045, "Actions", color=INK, fontsize=3.9)
 for x, v in zip(AE, ("1.25", "-0.7")):
     c.box(x - 0.065, PILL[1] + 0.03, 0.13, 0.08, tint(GOLD, 0.45), "none", lw=0, z=5, round=True)
     c.text(x, PILL[1] + 0.07, v, color=INK, fontsize=3.2)
     for y0, y1 in ((ET - 0.24, ROWS[0] + TH_ / 2), (ROWS[0] - TH_ / 2, ROWS[1] + TH_ / 2),
-                   (ROWS[1] - TH_ / 2, PILL[1] + PILL[3] + 0.085)):           # noise, down through the expert
+                   (ROWS[1] - TH_ / 2, PILL[1] + PILL[3] + 0.07)):            # noise, down through the expert
         c.arrow((x, y0 - 0.01), (x, y1 + 0.015), color=TEAL, lw=0.5, scale=4, z=3.5)   # under the bar
-LB = (BB[0] - TOK / 2, PILL[1] - 0.02, 0.50, 0.18)                             # the loss, where the data arrives
+LB = (BB[0] - TOK / 2, PILL[1] - 0.03, 0.50, 0.20)                             # the loss, where the data arrives
 c.box(*LB, "white", BLUE, lw=0.6, z=4)
 c.text(LB[0] + LB[2] / 2, LB[1] + LB[3] / 2, "Flow-matching\nloss", color=INK, fontsize=3.9, linespacing=1.1)
 c.arrow((PILL[0] - 0.02, PILL[1] + PILL[3] / 2), (LB[0] + LB[2] + 0.02, PILL[1] + PILL[3] / 2), color=INK,
