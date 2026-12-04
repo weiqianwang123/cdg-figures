@@ -11,8 +11,6 @@ What it writes:
   descriptors (time and shape parts, each weighted and scaled as the measure costs it, so that its squared
   length is the measure's cost), with its cost; the same for the measure's held-out DROID windows ("pre").
 - median_<source>.jpg: the first exterior frame of each source's median-length episode.
-- versions.json: per version of the aligned synthesis, [version, episodes, success rate, share of windows
-  under the threshold], from its sandbox/dev/all_validation_results.json.
 - sim_paths.npz, sim_v3_start.png, sim_v34_start.png: the gripper path of version 3 and of the final
   version (34) on the same scene (seed 0) in the agent's simulator, with the simulator's exterior camera
   (the real one's calibration; its frames shifted to it, see principal_fixed).
@@ -32,7 +30,6 @@ import argparse
 import glob
 import json
 import pickle
-import re
 from pathlib import Path
 
 import numpy as np
@@ -131,25 +128,11 @@ def space(cdg):
 
 
 def simulator(cdg):
-    """versions.json; versions 3 and 34 on seed 0 in the agent's simulator, the demonstration, and the real
-    episode matched to version 34 (sim_paths.npz, sim_*_start.png, demo_start.png, real_start.jpg)."""
+    """Versions 3 and 34 on seed 0 in the agent's simulator, the demonstration, and the real episode matched to
+    version 34 (sim_paths.npz, sim_*_start.png, demo_start.png, real_start.jpg)."""
     import cv2
 
     dev = cdg / "outputs/synthesis" / SYNTHESIS / "sandbox/dev"
-    record = json.loads((dev / "all_validation_results.json").read_text())
-    by = {}
-    for run in record["runs"]:
-        m = re.search(r"(\d+)$", run.get("version", ""))
-        if m:
-            by.setdefault(int(m.group(1)), []).append(run)
-    threshold = record["metrics"]["threshold"]
-    versions = []
-    for v in sorted(by):
-        runs = by[v]
-        costs = [w["cost"] for r in runs for w in (r.get("style") or {}).get("windows", [])]
-        versions.append([v, len(runs), sum(bool(r["progress"]["success"]) for r in runs) / len(runs),
-                         sum(c <= threshold for c in costs) / len(costs) if costs else None])
-    (A / "versions.json").write_text(json.dumps(versions))
     paths = {}
     for name, run in RUNS.items():
         snapshot = pickle.load(open(sorted(glob.glob(str(dev / run / "*.pkl")))[0], "rb"))[0]

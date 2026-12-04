@@ -45,8 +45,8 @@ outputs on a machine that has them; its docstring says where each file comes fro
   aligned program (gripper paths, camera, and each motion window's descriptors and cost under the both-stats
   measure), and the measure's DROID windows.
 - `median_*.jpg`: the first frame of each source's median-length episode.
-- `versions.json`, `sim_paths.npz`, `sim_v*_start.png`, `demo_start.png`, `real_start.jpg`, `matched.json`:
-  the aligned program's versions in its simulator, two of them on the demonstration's layout, the
+- `sim_paths.npz`, `sim_v*_start.png`, `demo_start.png`, `real_start.jpg`, `matched.json`:
+  two versions of the aligned program in its simulator on the demonstration's layout, the
   demonstration, and the real episode closest to the final version's run, all seen from the same camera.
 - `results.json`: Fig. 1's success rates of the fine-tuned models (`null` = "?").
 - `rollout_<source>.jpg`, `rollouts.npz`, `rollouts.json`: one trial of each fine-tuned model on the robot

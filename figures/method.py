@@ -2,9 +2,8 @@
 camera's first frame, the operator's gripper path drawn on it), the reference the program's versions
 are read against; b) the coding agent with its tools and its objective; c) its program in its own
 simulator, an early version against the final one on the same scene (seed 0, the demonstration's layout;
-sandbox/dev/v3_0 and regress34_0 of real_hook_toys_v2_codex_both_stats_1201), and by version
-(assets/versions.json, versions validated on at least two episodes) the share of windows within the
-measure's threshold and the success rate; d) the aligned program on the real robot (the re-collected 15 Hz
+sandbox/dev/v3_0 and regress34_0 of real_hook_toys_v2_codex_both_stats_1201), framed together as the agent's
+own iterations; d) the aligned program on the real robot (the re-collected 15 Hz
 data): the episode whose gripper path is closest to the final version's in the simulator (assets/matched.json,
 0.9 cm apart on average), so the two can be compared; its episodes kept with failures dropped and idle frames
 trimmed; e) fine-tuning the base model. The demonstration, the simulator and the real robot are seen from the
@@ -13,11 +12,9 @@ each.
 
     python figures/method.py
 """
-import json
-
 import numpy as np
 
-from canvas import (A, BLUE, BLUE_FILL, GREEN, GREEN_FILL, HUMAN, INK, MUTED, ORANGE, ORANGE_FILL, OUT, RED,
+from canvas import (A, BLUE, BLUE_FILL, GREEN, GREEN_FILL, HUMAN, MUTED, ORANGE, ORANGE_FILL, OUT, RED,
                     RED_FILL, Canvas, dotted)
 
 c = Canvas(7.16, 1.42)
@@ -57,25 +54,16 @@ c.text(1.80, 0.305, "objective: succeed, and move\nlike the pretraining data", f
        linespacing=1.1)
 c.arrow((1.32, 0.45), (1.32, MID - 0.18), color=GREEN)
 c.text(1.80, LABEL, "b) agent + tools", fontsize=6.0)
-gap(2.58, 2.70)
+gap(2.58, 2.695)
 
-# c) its program in its simulator: an early version and the final one, and by version
+# c) its program in its simulator, an early version and the final one, framed as the agent's iterations
+c.box(2.665, FY - 0.08, 1.83, FH + 0.24, "#F6F6F6", "#BDBDBD", lw=0.7, z=1)
 for name, x, color, label in (("v3", 2.70, RED, "version 3"), ("v34", 3.66, GREEN, "version 34")):
     sub = c.frame(A / f"sim_{name}_start.png", x, FY, FW, FH, CROP, border=color, lw=1.0)
     dotted(sub, S[f"{name}/tcp"], S[f"{name}/K"], S[f"{name}/T"], CROP, color)
     c.text(x + FW / 2, FY + FH + 0.08, label, color=color, fontsize=5.6)
 gap(3.50, 3.66)
-V = [v for v in json.loads((A / "versions.json").read_text()) if v[1] >= 2]
-at = {v[0]: v for v in V}
-for key, color, label, y0, floor in ((3, GREEN, "in distribution", 0.30, 80), (2, INK, "success", 0.15, 20)):
-    sp = c.fig.add_axes([2.74 / c.W, y0 / c.H, 1.20 / c.W, 0.12 / c.H])
-    sp.plot([v[0] for v in V], [100 * v[key] for v in V], color=color, lw=0.8, zorder=2)
-    for ver, mc in ((3, RED), (34, GREEN)):
-        sp.scatter([ver], [100 * at[ver][key]], s=12, color=mc, edgecolors="white", lw=0.5, zorder=3,
-                   clip_on=False)
-    sp.set_xlim(0.5, 35.5); sp.set_ylim(floor, 102); sp.axis("off")
-    c.text(3.98, y0 + 0.06, label, fontsize=4.6, color=color, ha="left")
-c.text(3.48, LABEL, "c) versions in its simulator", fontsize=6.0)
+c.text(3.58, LABEL, "c) versions in its simulator", fontsize=6.0)
 gap(4.46, 4.62)
 
 # d) the aligned program on the real robot, and the data kept
