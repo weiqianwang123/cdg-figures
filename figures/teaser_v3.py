@@ -25,7 +25,7 @@ from PIL import Image
 import teaser as T
 from canvas import A, BLUE, FRAME, FRAME_LW, TEAL, HUMAN, INK, MUTED, OUT, RED, Canvas, dotted
 
-c = Canvas(7.16, 2.14)
+c = Canvas(7.16, 2.22)
 FW, FH = 0.80, 0.74                         # a frame, as in Fig. 2
 CROP = (420, 190, 940, 670)                 # Fig. 2's real-robot crop, of the 1280x720 exterior camera
 ROW_A, ROW_B = 1.22, 0.28                   # the two rows' frames, bottom
@@ -50,7 +50,7 @@ def episode(name, x, y, color, label):
         iw = 0.32
         ih = iw * im.size[1] / im.size[0]
         c.image(A / "teleop_photo.jpg", x + FW - iw - 0.02, y + 0.02, iw, ih, z=12)
-    c.text(x + FW / 2, y + FH + 0.08, label, color=color, fontsize=5.6)
+    c.text(x + FW / 2, y + FH + 0.08, label, color=INK, fontsize=5.6)
 
 
 def fine_tune(x, y, name, color):
@@ -58,9 +58,9 @@ def fine_tune(x, y, name, color):
     frame with the gripper's path, its outcome on it (assets/rollout_*; "?" until there is one), and beside it
     its success rate over its trials (assets/results.json; "?" until measured), in the figure's own type."""
     mid = y + FH / 2
-    c.arrow((x + 0.04, mid), (x + 0.33, mid))
-    c.text(x + 0.185, mid + 0.07, "fine-tune", fontsize=4.4)
-    rx = x + 0.36
+    c.arrow((x + 0.06, mid), (x + 0.34, mid))
+    c.text(x + 0.20, mid + 0.07, "Fine-tune", fontsize=4.4)
+    rx = x + 0.42
     if name in ROLLOUT:
         sub = c.frame(A / f"rollout_{name}.jpg", rx, y, FW, FH, CROP)
         dotted(sub, ROLL[f"{name}/tcp"], ROLL[f"{name}/K"], ROLL[f"{name}/T"], CROP, color)
@@ -72,12 +72,11 @@ def fine_tune(x, y, name, color):
         words = r"$\times$ failure"
     top.text(rx + 0.03, y + FH - 0.04, words, color="white", fontsize=4.4, ha="left", va="top",
              bbox=dict(boxstyle="square,pad=0.1", fc=INK, ec="none", alpha=0.7))
-    c.text(rx + FW / 2, y + FH + 0.08, "on the robot", color=MUTED, fontsize=4.8)
+    c.text(rx + FW / 2, y + FH + 0.08, "On the robot", color=INK, fontsize=4.8)
     won, n = RESULTS.get(name), RESULTS["trials"]
-    nx = rx + FW + 0.24
-    c.text(nx, mid + 0.05, "?" if won is None else f"{100 * won / n:.0f}%", color=MUTED if won is None else color,
-           fontsize=6.4)
-    c.text(nx, mid - 0.075, "success", color=MUTED, fontsize=4.4)
+    nx = rx + FW + 0.22
+    c.text(nx, mid + 0.06, "?" if won is None else f"{100 * won / n:.0f}%", color=INK, fontsize=7.5)
+    c.text(nx, mid - 0.08, "success", color=INK, fontsize=4.4)
 
 
 top = c.overlay()                           # labels over frames
@@ -86,11 +85,11 @@ top = c.overlay()                           # labels over frames
 for k in range(3):                          # DROID, three frames of it
     x0, y0 = 0.05 + 0.05 * k, ROW_A + 0.36 - 0.045 * k
     c.image(A / f"droid_{k}.jpg", x0, y0, 0.56, 0.315, z=3 + k)
-c.text(0.05, ROW_A + FH + 0.08, "pretraining data (DROID)", color=MUTED, fontsize=5.0, ha="left")
+c.text(0.05, ROW_A + FH + 0.08, "Pretraining data", color=INK, fontsize=5.0, ha="left")
 c.arrow((0.75, ROW_A + 0.42), (0.86, ROW_A + 0.42))
-c.model(0.88, ROW_A + 0.12, 0.70, 0.60, "pretrained\nmodel")
+c.model(0.88, ROW_A + 0.12, 0.70, 0.60, "Pretrained\nmodel")
 c.arrow((1.23, ROW_A + 0.10), (1.23, ROW_B + FH + 0.17), color=BLUE)
-c.text(1.29, ROW_A + 0.01, "fine-tune on\nN episodes:", fontsize=4.8, ha="left", multialignment="left",
+c.text(1.29, ROW_A + 0.01, "Fine-tune on\nN episodes:", fontsize=4.8, ha="left", multialignment="left",
        linespacing=1.15)
 TASK = (330, 110, 990, 720)                 # the task's frames, cropped to Fig. 2's aspect
 TW = 0.79
@@ -98,42 +97,43 @@ TH = TW * (TASK[3] - TASK[1]) / (TASK[2] - TASK[0])
 for k, stem in enumerate(("start", "end")):
     x0 = 0.05 + k * (TW + 0.05)
     c.frame(A / "domains" / f"hook_{stem}.jpg", x0, ROW_B, TW, TH, TASK)
-    top.text(x0 + 0.03, ROW_B + TH - 0.04, stem, color="white", fontsize=4.4, ha="left", va="top",
+    top.text(x0 + 0.03, ROW_B + TH - 0.04, stem.capitalize(), color="white", fontsize=4.4, ha="left", va="top",
              bbox=dict(boxstyle="square,pad=0.1", fc=INK, ec="none", alpha=0.7))
-c.text(0.86, ROW_B + TH + 0.08, '"bring the toy onto the square with the hook"', color=MUTED, fontsize=4.5,
+c.text(0.86, ROW_B + TH + 0.08, '"Bring the toy onto the square with the hook"', color=INK, fontsize=4.5,
        style="italic")
-c.text(0.86, LABEL, "a) the setting", fontsize=6.0)
+c.text(0.86, LABEL, "(a) Problem Setting", fontsize=6.0)
 
 # ---------------------------------------------------------------- b) human data and program data
 X2 = 1.92
 c.ax.plot([1.80, 1.80], [0.18, c.H - 0.04], color="#D6D6D6", lw=0.6, zorder=1)
-episode("human", X2, ROW_A, HUMAN, "human teleoperation")
+episode("human", X2, ROW_A, HUMAN, "Human teleoperation")
 fine_tune(X2 + FW, ROW_A, "human", HUMAN)
-episode("program", X2, ROW_B, RED, "coding-agent program")
+episode("program", X2, ROW_B, RED, "Coding-agent program")
 fine_tune(X2 + FW, ROW_B, "program", RED)
-c.text(X2 + 1.18, LABEL, "b) which data to fine-tune on?", fontsize=6.0)
+c.text(X2 + 1.18, c.H - 0.08, "Why does program data fine-tune worse than teleoperation?", color=INK, fontsize=4.7)
+c.text(X2 + 1.18, LABEL, "(b) Research Question", fontsize=6.0)
 
 # ---------------------------------------------------------------- c) the hypothesis, and our proposal
 X3 = 4.62
 c.ax.plot([4.38, 4.38], [0.18, c.H - 0.04], color="#D6D6D6", lw=0.6, zorder=1)
 median = T.mountain(c.fig, MOUNTAIN, c.W, c.H, circles=False, elev=22, zaspect=0.80)
 over = c.overlay()
-for name, color, label, (dx, dy), ha in (("human", HUMAN, "human", (0.06, 0.05), "left"),
-                                         ("aligned", TEAL, "aligned", (0.10, 0.05), "left"),
-                                         ("program", RED, "program", (0.06, -0.10), "left")):
+for name, color, label, (dx, dy), ha in (("human", HUMAN, "Human", (0.06, 0.05), "left"),
+                                         ("aligned", TEAL, "Aligned", (0.10, 0.05), "left"),
+                                         ("program", RED, "Program", (0.06, -0.10), "left")):
     x, y = median(name)
     over.add_patch(Circle((x, y), 0.03, fc="none", ec="white", lw=2.0))        # a halo, to read on the dots
     over.add_patch(Circle((x, y), 0.03, fc="none", ec=color, lw=0.9))
-    over.text(x + dx, y + dy, label, color=color, fontsize=4.6, ha=ha, va="center",
+    over.text(x + dx, y + dy, label, color=INK, fontsize=4.6, ha=ha, va="center",
               bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none", alpha=0.8))
 x, y = median("pre")                         # DROID's own windows: the mountain, labelled on its flank
-over.annotate("pretraining data\n(DROID)", xy=(x - 0.16, y - 0.16), xytext=(4.55, ROW_A + 0.55),
-              fontsize=4.6, color="#4E5D75", ha="left", va="center", multialignment="left",
+over.annotate("Pretraining\ndata", xy=(x - 0.16, y - 0.16), xytext=(4.55, ROW_A + 0.55),
+              fontsize=4.6, color=INK, ha="left", va="center", multialignment="left",
               arrowprops=dict(arrowstyle="-", color="#6B7A90", lw=0.5, shrinkA=0, shrinkB=2))
-c.text(5.80, ROW_A + FH + 0.08, "hypothesis: its motion should lie in the pretraining distribution",
-       color=INK, fontsize=4.9)
-episode("aligned", X3, ROW_B, TEAL, "aligned program (ours)")
+c.text(5.77, c.H - 0.08, "Hypothesis: program motion should lie in the pretraining distribution",
+       color=INK, fontsize=4.5)
+episode("aligned", X3, ROW_B, TEAL, "Aligned program (ours)")
 fine_tune(X3 + FW, ROW_B, "aligned", TEAL)
-c.text(5.80, LABEL, "c) hypothesis, and our proposal", fontsize=6.0)
+c.text(5.80, LABEL, "(c) Hypothesis and Proposal", fontsize=6.0)
 c.fig.savefig(OUT / "teaser_v3.pdf")
 c.fig.savefig(OUT / "teaser_v3.png", dpi=220)
