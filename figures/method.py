@@ -40,7 +40,7 @@ def arrow(x0, x1, y=MID, color=INK):
 
 
 def label(x, y, s, color, **kw):
-    c.text(x, y, s, color=color, fontsize=5.4, **({"fontweight": "bold"} | kw))
+    c.text(x, y, s, color=color, fontsize=5.4, **kw)
 
 
 def box(x, y, w, h, color, fill, s, fontsize=5.6):
@@ -55,7 +55,7 @@ def separator(x):
 # a) the feature read off the pretraining data: its joint-motion windows and their distribution
 for k in range(3):
     c.image(A / f"droid_{k}.jpg", 0.20 + 0.06 * k, FY + FH - 0.27 - 0.045 * k, 0.48, 0.27, z=3 + k)
-label(0.50, TOP, "Pretraining data", INK, fontweight="normal")
+label(0.50, TOP, "Pretraining data", INK)
 c.arrow((0.50, 0.86), (0.50, 0.80), lw=0.8)
 W = np.load(A / "windows.npz")                                               # three of its joint windows
 SY, SH = 0.66, 0.12
@@ -84,12 +84,12 @@ label(X + FW / 2, TOP, "One demonstration", INK)
 c.overlay_text(X + 0.04, FY + 0.05, r"$\times$1", color=INK, fontsize=6.5, fontweight="bold", ha="left",
                va="bottom", bbox=dict(boxstyle="square,pad=0.18", fc="white", ec=INK, lw=0.6, alpha=0.95))
 arrow(0.94, X - 0.03, 0.40, TEAL)                                              # the feature, into the objective
-c.text(X, 0.565, "Objective:", color=INK, fontsize=5.4, fontweight="bold", ha="left")
-c.text(X, 0.355, "succeed, and move\nlike the pretraining\ndata", color=INK, fontsize=4.8, ha="left", multialignment="left",
+c.text(X, 0.565, "Objective:", color=INK, fontsize=5.4, ha="left")
+c.text(X, 0.355, "succeed, and\nmove like the\npretraining data", color=INK, fontsize=4.8, ha="left", multialignment="left",
        linespacing=1.1)
 AX, AW = X + FW + 0.20, 0.76
 arrow(X + FW + 0.03, AX - 0.03)
-c.ax.plot([X + 0.30, AX - 0.13, AX - 0.13], [0.21, 0.21, MID - 0.08], color=INK, lw=0.8, zorder=8,
+c.ax.plot([X + 0.30, AX - 0.13, AX - 0.13], [0.19, 0.19, MID - 0.08], color=INK, lw=0.8, zorder=8,
           solid_joinstyle="miter")                                              # the objective, into the agent
 arrow(AX - 0.13, AX - 0.03, MID - 0.08)
 box(AX, FY + FH - 0.44, AW, 0.42, PURPLE, PURPLE_FILL, "Coding\nagent", 6.2)

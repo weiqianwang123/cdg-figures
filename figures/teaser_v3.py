@@ -110,7 +110,7 @@ episode("human", X2, ROW_A, HUMAN, "Human teleoperation")
 fine_tune(X2 + FW, ROW_A, "human", HUMAN)
 episode("program", X2, ROW_B, RED, "Coding-agent program")
 fine_tune(X2 + FW, ROW_B, "program", RED)
-c.text(X2 + 1.18, c.H - 0.08, "Why does program data fine-tune worse than teleoperation?", color=INK, fontsize=4.7)
+c.text(X2 + 1.18, c.H - 0.08, "Why does program data fine-tune worse than teleoperation?", color=INK, fontsize=4.6)
 c.text(X2 + 1.18, LABEL, "(b) Research Question", fontsize=6.0)
 
 # ---------------------------------------------------------------- c) the hypothesis, and our proposal
@@ -131,7 +131,7 @@ over.annotate("Pretraining\ndata", xy=(x - 0.16, y - 0.16), xytext=(4.55, ROW_A 
               fontsize=4.6, color=INK, ha="left", va="center", multialignment="left",
               arrowprops=dict(arrowstyle="-", color="#6B7A90", lw=0.5, shrinkA=0, shrinkB=2))
 c.text(5.77, c.H - 0.08, "Hypothesis: program motion should lie in the pretraining distribution",
-       color=INK, fontsize=4.5)
+       color=INK, fontsize=4.6)
 episode("aligned", X3, ROW_B, TEAL, "Aligned program (ours)")
 fine_tune(X3 + FW, ROW_B, "aligned", TEAL)
 c.text(5.80, LABEL, "(c) Hypothesis and Proposal", fontsize=6.0)
