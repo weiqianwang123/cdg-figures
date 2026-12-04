@@ -40,11 +40,12 @@ def label(x, y, s, color):
 
 
 # a) the feature read off the pretraining data: its motion distribution; the objective is to move within it
+LOW = 0.18                                  # the lower band: a)'s glyph, c)'s sketch, d)'s note share it
 for k in range(3):
-    c.image(A / f"droid_{k}.jpg", 0.05 + 0.05 * k, FY + FH - 0.22 - 0.04 * k, 0.40, 0.22, z=3 + k)
+    c.image(A / f"droid_{k}.jpg", 0.05 + 0.05 * k, MID + 0.15 - 0.22 - 0.04 * k + 0.04, 0.40, 0.22, z=3 + k)
 c.text(0.05, TOP, "pretraining data", color=MUTED, fontsize=4.8, ha="left")
-c.arrow((0.30, FY + FH - 0.30 - 0.01), (0.30, FY + 0.27))
-c.distribution(0.05, FY, 0.80, 0.26, "motion distribution", fontsize=4.2)
+c.arrow((0.30, MID - 0.15 - 0.03), (0.30, LOW + 0.28 + 0.03))
+c.distribution(0.05, LOW, 0.80, 0.28, "motion distribution", fontsize=4.2)
 c.text(0.45, LABEL, "a) the objective", fontsize=6.0)
 c.separator(0.92, 0.16, c.H - 0.03)
 
@@ -58,9 +59,9 @@ tag.text(1.03, FY + 0.05, r"$\times$1", color=HUMAN, fontsize=6.5, fontweight="b
 arrow(1.68)
 c.box(1.81, MID - 0.17, 0.48, 0.34, ORANGE_FILL, ORANGE, round=True)
 c.text(2.05, MID, "coding\nagent", color=ORANGE, fontsize=6.2, linespacing=1.05)
-c.ax.plot([0.45, 0.45, 2.05], [FY - 0.01, FY - 0.08, FY - 0.08], color=GREEN, lw=0.7, zorder=8)   # the objective,
-c.arrow((2.05, FY - 0.08), (2.05, MID - 0.18), color=GREEN)                                         # to the agent
-c.text(1.33, FY - 0.13, "objective: move within it", color=GREEN, fontsize=4.2)
+c.ax.plot([0.86, 2.05], [LOW + 0.14, LOW + 0.14], color=GREEN, lw=0.7, zorder=8)   # the objective, to the agent
+c.arrow((2.05, LOW + 0.14), (2.05, MID - 0.18), color=GREEN)
+c.text(1.40, LOW + 0.20, "objective: move within it", color=GREEN, fontsize=4.2)
 arrow(2.32)
 TH, TG = 0.13, 0.03
 for k, tool in enumerate(("real-to-sim", "segmentation", "pose estimation", "motion planner")):
@@ -71,16 +72,16 @@ c.text(2.03, LABEL, "b) agent + tools", fontsize=6.0)
 c.separator(3.13, 0.16, c.H - 0.03)
 
 # c) its program in its simulator: an early version and the final one, framed as the agent's iterations
-c.box(3.20, FY - 0.36, 1.56, FH + 0.54, "#F6F6F6", "#BDBDBD", lw=0.7, z=1, round=True)
-SX, SW, SY, SH = 3.30, 1.36, FY - 0.26, 0.15                               # its motion, by version (a sketch)
+c.box(3.20, LOW - 0.03, 1.56, FY + FH + 0.18 - LOW + 0.03, "#F6F6F6", "#BDBDBD", lw=0.7, z=1, round=True)
+SX, SW, SY, SH = 3.30, 1.36, LOW + 0.09, 0.14                               # its motion, by version (a sketch)
 c.ax.plot([SX, SX + SW], [SY, SY], color="#BDBDBD", lw=0.5, zorder=3)
 c.bell(c.ax, SX, SW, SY, SH, 0.30, MUTED, ls=(0, (2, 1.5)), fill=False, lw=0.6)   # the pretraining data's
 c.bell(c.ax, SX, SW, SY, SH, 0.74, RED)                                            # version 3's, off it
 c.bell(c.ax, SX, SW, SY, SH, 0.36, GREEN)                                          # version 34's, within it
-c.arrow((SX + SW * 0.74 - 0.06, SY + SH + 0.02), (SX + SW * 0.36 + 0.08, SY + SH + 0.02), color=INK, lw=0.6)
-c.text(SX + SW * 0.30 - 0.06, SY + SH + 0.05, "pretraining data", color=MUTED, fontsize=4.0, ha="right")
-c.text(SX + SW * 0.74, SY - 0.045, "version 3", color=RED, fontsize=4.0)
-c.text(SX + SW * 0.36, SY - 0.045, "version 34", color=GREEN, fontsize=4.0)
+c.arrow((SX + SW * 0.74 - 0.08, SY + SH + 0.02), (SX + SW * 0.36 + 0.14, SY + SH + 0.02), color=INK, lw=0.6)
+c.text(SX + 0.02, SY + SH + 0.055, "pretraining data", color=MUTED, fontsize=4.0, ha="left")
+c.text(SX + SW * 0.74, SY - 0.06, "version 3", color=RED, fontsize=4.0)
+c.text(SX + SW * 0.36, SY - 0.06, "version 34", color=GREEN, fontsize=4.0)
 for name, x, color, text in (("v3", 3.24, RED, "version 3"), ("v34", 4.06, GREEN, "version 34")):
     sub = c.frame(A / f"sim_{name}_start.png", x, FY, FW, FH, CROP)
     dotted(sub, S[f"{name}/tcp"], S[f"{name}/K"], S[f"{name}/T"], CROP, color)
@@ -102,7 +103,7 @@ arrow(6.04)
 for k in range(5):                                                         # ... and what is kept
     c.disk(6.30, MID - 0.17 + 0.068 * k, 0.26, 0.082, GREEN_FILL, GREEN, z=3 + k)
 c.text(6.28, MID + 0.30, "N episodes", fontsize=4.4, color=GREEN)
-c.text(6.09, FY - 0.10, "- failures\n- idle frames", fontsize=4.2, color=MUTED, linespacing=1.05)
+c.text(6.09, LOW + 0.14, "- failures\n- idle frames", fontsize=4.2, color=MUTED, linespacing=1.05)
 c.text(5.67, LABEL, "d) real-robot data", fontsize=6.0)
 c.separator(6.53, 0.16, c.H - 0.03)
 
