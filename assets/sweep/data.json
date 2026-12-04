@@ -18,5 +18,12 @@
   "seconds_mean": 22.753933333333336,
   "windows": 3009,
   "in_distribution": 0.9195746095048188
+ },
+ "plain": {
+  "episodes": 131,
+  "steps_mean": 1275.2824427480916,
+  "seconds_mean": 43.359603053435116,
+  "windows": 5367,
+  "in_distribution": 0.5701509223029626
  }
 }

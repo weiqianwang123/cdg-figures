@@ -1,7 +1,7 @@
 """Fig. 4, sweeping, the failure case, one column. a) The measure finds the aligned program's data within the
 pretraining distribution nearly as human data is: the distributions of window costs under the measure
 (assets/sweep/data.npz: outputs/reference/both_stats_v1 on its held-out pretraining windows, on the 150 human
-episodes the fine-tune used, cut as trained on, and on the 150 of the aligned program's), drawn as Fig. 2 c)
+episodes the fine-tune used, cut as trained on, on the plain program's 150 and on the aligned program's), drawn as Fig. 2 c)
 draws its sketch, the shares within the threshold in the labels. b) The pan arm's path in the first 30 episodes of the human data and of
 the aligned program's, in the top camera over one layout's frame. c) A human demonstration (the median-length of the 150, on its own layout) at four moments: both tools
 grasped, the pan set by the scrap, the sweep, the end; and the model fine-tuned on the aligned program's data on
@@ -18,7 +18,7 @@ import numpy as np
 from matplotlib.collections import LineCollection
 from scipy.stats import gaussian_kde
 
-from canvas import A, HUMAN, INK, MUTED, OUT, TEAL, Canvas
+from canvas import A, HUMAN, INK, MUTED, OUT, RED, TEAL, Canvas
 
 D = np.load(A / "sweep" / "data.npz")
 META = json.loads((A / "sweep" / "data.json").read_text())
@@ -56,21 +56,21 @@ c.text(0.0, TOP, "(a) On the measure", color=INK, fontsize=5.0, ha="left")
 ax = c.fig.add_axes([0.02 / W, 1.50 / c.H, 1.06 / W, 0.70 / c.H])
 grid_x = np.linspace(-1.4, 1.4, 300)                                          # log10 of the cost
 curves = {}
-for name in ("pre", "human", "aligned"):
+for name in ("pre", "human", "plain", "aligned"):
     lc = np.log10(D[f"{name}/cost"])
     lc = lc[(lc > grid_x[0]) & (lc < grid_x[-1])]                             # windows off the chart left out
     y = gaussian_kde(lc, bw_method=0.25)(grid_x)
-    curves[name] = 0.5 * y / y.max()                                           # the upper half for the labels
+    curves[name] = 0.42 * y / y.max()                                          # the upper part for the labels
 ax.plot(grid_x, curves["pre"], color=MUTED, lw=0.6, ls=(0, (2, 1.5)), zorder=4)
-for name, color in (("human", HUMAN), ("aligned", TEAL)):
+for name, color in (("human", HUMAN), ("plain", RED), ("aligned", TEAL)):
     ax.fill_between(grid_x, 0, curves[name], color=color, alpha=0.22, lw=0, zorder=3)
     ax.plot(grid_x, curves[name], color=color, lw=0.7, zorder=4, solid_capstyle="round")
 ax.plot([grid_x[0], grid_x[-1]], [0, 0], color="#BDBDBD", lw=0.5, zorder=2)         # the baseline
 ax.text(grid_x[-1], -0.07, "cost", color=MUTED, fontsize=4.0, ha="right", va="top")
-share = {name: META[name]["in_distribution"] for name in ("pre", "human", "aligned")}
+share = {name: META[name]["in_distribution"] for name in ("pre", "human", "plain", "aligned")}
 for k, (name, color, label) in enumerate((("pre", MUTED, "Pretraining data"), ("human", HUMAN, "Human data"),
-                                          ("aligned", TEAL, "Aligned program"))):
-    ax.text(grid_x[0] + 0.02, 1.13 - 0.17 * k, f"{label} {100 * share[name]:.0f}%", color=color, fontsize=4.2,
+                                          ("plain", RED, "Plain program"), ("aligned", TEAL, "Aligned program"))):
+    ax.text(grid_x[0] + 0.02, 1.15 - 0.16 * k, f"{label} {100 * share[name]:.0f}%", color=color, fontsize=4.2,
             ha="left", va="top")
 ax.set_xlim(grid_x[0], grid_x[-1]); ax.set_ylim(-0.25, 1.15); ax.axis("off")
 c.raster(0.0, 1.46, 1.10, 0.78)
