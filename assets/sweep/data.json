@@ -1,0 +1,18 @@
+{
+ "threshold": 1.6407188658050835,
+ "measure": "both_stats_v1",
+ "human": {
+  "episodes": 150,
+  "steps_mean": 729.7666666666667,
+  "seconds_mean": 24.812066666666666,
+  "windows": 3432,
+  "in_distribution": 0.9813519813519813
+ },
+ "aligned": {
+  "episodes": 150,
+  "steps_mean": 669.2333333333333,
+  "seconds_mean": 22.753933333333336,
+  "windows": 3009,
+  "in_distribution": 0.9195746095048188
+ }
+}

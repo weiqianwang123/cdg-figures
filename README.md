@@ -12,6 +12,7 @@ the result into the paper.
 | Fig. 2 as an editable PowerPoint slide (written by `method.py`) | `figures/method.py` | `out/method.pptx` |
 | Fig. 2, the method (full width) | `figures/method.py` | `out/method.pdf` |
 | Fig. 3, the four domains (one column) | `figures/domains.py` | `out/domains.pdf` |
+| Fig. 4, the sweeping failure case (one column) | `figures/sweep.py` | `out/sweep.pdf` |
 
 `figures/canvas.py` holds what they share: colours, font, and drawing in inches.
 
@@ -32,6 +33,7 @@ python figures/teaser_v2.py
 python figures/teaser.py
 python figures/method.py
 python figures/domains.py
+python figures/sweep.py
 python figures/teaser_pptx.py
 ./sync_paper.sh /path/to/the/paper     # copies out/ into the paper's figures/
 ```
@@ -56,6 +58,8 @@ outputs on a machine that has them; its docstring says where each file comes fro
   (human and aligned a success, program a failure; last frame, gripper path, which trial and its subgoals),
   fetched from the Hub by `make_assets.py --only rollouts` (pick the trials in its `ROLLOUTS`); a missing one
   shows as "?".
+- `sweep/<row>_<t>s.png`: Fig. 4's frames, the evaluations' videos of the models fine-tuned on sweeping's human
+  and aligned-program data on one layout at the moments the figure shows.
 - `droid_*.jpg`: frames of DROID (`cadene/droid_1.0.1`, episodes 7, 60, 377).
 - `domains/`: each domain's start, middle and end. Turn mug and pour are rendered with ABC-Sim's Blender
   renderer; hook toys and pack toys are frames of the aligned programs' real collections.
