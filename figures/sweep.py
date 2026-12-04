@@ -3,9 +3,10 @@ pretraining distribution nearly as human data is: every window's cost under the 
 outputs/reference/both_stats_v1 on the 150 human episodes the fine-tune used, cut as trained on, and on the
 150 of the aligned program's), the threshold dashed. b) Every episode's tool paths in the top camera, the human
 data's and the aligned program's, the pan arm in the source's colour and the brush arm gold, over one layout's
-frame. c) The models fine-tuned on each, on that layout (seed 20260512), four moments each: the human data's
-sweeps the scrap in, the aligned program's holds the pan in the air and never does. The frames are the
-evaluations' episodes replayed from their seed and actions and rendered with ABC's Blender renderer
+frame. c) A human demonstration (the median-length of the 150, on its own layout) at four moments: both tools
+grasped, the pan set by the scrap, the sweep, the end; and the model fine-tuned on the aligned program's data on
+the layout of b) (seed 20260512), which holds the pan in the air and never sweeps the scrap in. Every frame is
+rendered with ABC's Blender renderer, the model's episode replayed from its seed and recorded actions
 (assets/sweep/<row>_r_<t>s.png, top camera; data.npz and the frames are made in CDG by
 outputs/reports/2026-12-04/sweep_failure/{sweep_data.py, replay_record.py, render_episode.sh}).
 
@@ -23,9 +24,9 @@ META = json.loads((A / "sweep" / "data.json").read_text())
 K, T = D["K"], D["T"]                       # the top camera, 640x480
 CROP = (80, 80, 560, 400)                   # of the 640x480 top camera: the table
 CROP_B = (32, 72, 608, 400)                 # wider, for the paths
-ROWS = (("human", HUMAN, (4, 9, 13, 18), "(c) Fine-tuned on human data: sets the pan by the scrap, sweeps it in"),
+ROWS = (("demo", HUMAN, (8, 14, 18, 24), "(c) A human demonstration: sets the pan by the scrap, sweeps it in"),
         ("aligned", TEAL, (11, 40, 85, 119),
-         "Fine-tuned on the aligned program's data: holds the pan in the air, never sweeps it in"))
+         "Model fine-tuned on the aligned program's data: holds the pan in the air, never sweeps it in"))
 W = 3.50
 c = Canvas(W, 2.50)
 top = c.overlay()
@@ -88,7 +89,7 @@ for k, (name, color, label) in enumerate((("human", HUMAN, "Human data"), ("alig
 # c) the fine-tuned models on that layout, a row each
 FW, GAP = 0.845, 0.04
 FH = FW * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0])
-for r, (name, color, times, label) in enumerate(ROWS):             # the models on the layout of b)
+for r, (name, color, times, label) in enumerate(ROWS):
     y = 0.70 - r * 0.66
     c.text(0.0, y + FH + 0.055, label, color=INK, fontsize=4.3, ha="left")
     for k, t in enumerate(times):
