@@ -1,0 +1,5 @@
+{
+ "_source": "ABC-Sim sweep_only, one scrap, light protocol, 50 trials; success and the DATAFARM-style rubric progress (%); programs' own runs: abc_sweep_only_codex_100_1scrap_s50_fastwire (plain) and abc_sweep_only_codex_light_both_stats_v1_b200_t95_1scrap_s50 (aligned, $200, 95% target); fine-tunes: sweeponly_ft_v3_human150_10000_light, sweeponly_ft_v3_program150_10000_light, sweeponly_ft_v3_both_stats_t95_150_6000_light (step 6000 of 10k). The human fine-tune's rubric was not recorded.",
+ "program": {"plain": {"success": 46}, "aligned": {"success": 86}},
+ "finetuned": {"human": {"success": 50, "rubric": null}, "plain": {"success": 4, "rubric": 37}, "aligned": {"success": 2, "rubric": 51}}
+}
