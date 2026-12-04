@@ -2,7 +2,7 @@
 pretraining distribution nearly as human data is: the distributions of window costs under the measure
 (assets/sweep/data.npz: outputs/reference/both_stats_v1 on its held-out pretraining windows, on the 150 human
 episodes the fine-tune used, cut as trained on, and on the 150 of the aligned program's), drawn as Fig. 2 c)
-draws its sketch, the threshold dashed. b) The pan arm's path in the first 30 episodes of the human data and of
+draws its sketch, the shares within the threshold in the labels. b) The pan arm's path in the first 30 episodes of the human data and of
 the aligned program's, in the top camera over one layout's frame. c) A human demonstration (the median-length of the 150, on its own layout) at four moments: both tools
 grasped, the pan set by the scrap, the sweep, the end; and the model fine-tuned on the aligned program's data on
 the layout of b) (seed 20260512), which holds the pan in the air and never sweeps the scrap in. Every frame is
@@ -50,7 +50,7 @@ def paths(sub, name, color, crop):
 
 
 # a) the measure: the distributions of window cost, as Fig. 2 c) sketches them (densities of log cost, each
-# scaled to its peak), the pretraining data's dashed, the threshold a thin dashed line
+# scaled to its peak), the pretraining data's dashed; the shares within the threshold in the labels
 TOP = c.H - 0.06                            # the upper row's titles
 c.text(0.0, TOP, "(a) On the measure", color=INK, fontsize=5.0, ha="left")
 ax = c.fig.add_axes([0.02 / W, 1.50 / c.H, 1.06 / W, 0.70 / c.H])
@@ -66,9 +66,6 @@ for name, color in (("human", HUMAN), ("aligned", TEAL)):
     ax.fill_between(grid_x, 0, curves[name], color=color, alpha=0.22, lw=0, zorder=3)
     ax.plot(grid_x, curves[name], color=color, lw=0.7, zorder=4, solid_capstyle="round")
 ax.plot([grid_x[0], grid_x[-1]], [0, 0], color="#BDBDBD", lw=0.5, zorder=2)         # the baseline
-thr = np.log10(META["threshold"])
-ax.plot([thr, thr], [0, 0.56], color=INK, lw=0.5, ls=(0, (2.5, 2)), zorder=5)
-ax.text(thr, -0.07, "threshold", color=INK, fontsize=4.0, ha="center", va="top")
 ax.text(grid_x[-1], -0.07, "cost", color=MUTED, fontsize=4.0, ha="right", va="top")
 share = {name: META[name]["in_distribution"] for name in ("pre", "human", "aligned")}
 for k, (name, color, label) in enumerate((("pre", MUTED, "Pretraining data"), ("human", HUMAN, "Human data"),
