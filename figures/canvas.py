@@ -44,9 +44,9 @@ class Canvas:
         top.set_zorder(20); top.patch.set_alpha(0)
         return top
 
-    def arrow(self, p0, p1, color=INK, lw=0.7, scale=6):
+    def arrow(self, p0, p1, color=INK, lw=0.7, scale=6, z=8):
         self.ax.add_patch(FancyArrowPatch(p0, p1, arrowstyle="-|>", mutation_scale=scale, lw=lw, color=color,
-                                          zorder=8, shrinkA=0, shrinkB=0))
+                                          zorder=z, shrinkA=0, shrinkB=0))
 
     def box(self, x, y, w, h, fc, ec, lw=1.0, z=3, round=False, ls="-"):  # pylint: disable=redefined-builtin
         style = f"round,pad=0,rounding_size={RADIUS}" if round else "square,pad=0"
