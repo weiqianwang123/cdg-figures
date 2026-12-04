@@ -1,6 +1,6 @@
 {
-  "_about": "Success rate (%) of the model fine-tuned on hook toys with each source's data, 20 real trials; null until measured",
-  "human": 65,
-  "program": null,
-  "aligned": null
+ "_about": "Fig. 1: success rate (%) over the first 20 official real-robot trials of the model fine-tuned on each source's 30 hook-toys episodes (null = not measured yet); 2026-12-04.",
+ "human": 65,
+ "program": 0,
+ "aligned": 55
 }

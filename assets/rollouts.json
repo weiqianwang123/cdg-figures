@@ -11,16 +11,28 @@
   },
   "steps": 489
  },
+ "program": {
+  "deployment": "hook_toys_v2_program_hook_toys_v2_program_19999_hook_toys_v2_real_2026-12-03_23-13-59",
+  "episode": "failure/2026-12-03_23-17-07",
+  "official": true,
+  "subgoals": {
+   "hook_picked_up": true,
+   "hook_touches_toy": false,
+   "toy_on_square": false,
+   "hook_put_back": false
+  },
+  "steps": 749
+ },
  "aligned": {
-  "deployment": "hook_toys_v2_program_both_stats_15hz_hook_toys_v2_program_both_stats_15hz_10000_hook_toys_v2_real_2026-12-03_16-35-11",
-  "episode": "success/2026-12-03_16-36-44",
-  "official": false,
+  "deployment": "hook_toys_v2_program_both_stats_15hz_hook_toys_v2_program_both_stats_15hz_18500_hook_toys_v2_real_2026-12-04_00-11-46",
+  "episode": "success/2026-12-04_00-21-37",
+  "official": true,
   "subgoals": {
    "hook_picked_up": true,
    "hook_touches_toy": true,
    "toy_on_square": true,
    "hook_put_back": true
   },
-  "steps": 514
+  "steps": 376
  }
 }

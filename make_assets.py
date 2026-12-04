@@ -52,9 +52,11 @@ HUB = "qweiw/cdg-data"
 ROLLOUTS = {                                 # source: (deployment, episode) on the Hub, a trial of the model
     "human": ("hook_toys_v2_hook_toys_v2_19999_hook_toys_v2_real_2026-12-01_16-06-00",       # fine-tuned on
               "success/2026-12-01_16-07-23"),                                                # its data
-    "aligned": ("hook_toys_v2_program_both_stats_15hz_hook_toys_v2_program_both_stats_15hz_10000"
-                "_hook_toys_v2_real_2026-12-03_16-35-11", "success/2026-12-03_16-36-44"),
-}                                            # program: a typical failure, once its fine-tuned model has run
+    "program": ("hook_toys_v2_program_hook_toys_v2_program_19999_hook_toys_v2_real_2026-12-03_23-13-59",
+                "failure/2026-12-03_23-17-07"),                  # its typical failure: the hook misses the toy
+    "aligned": ("hook_toys_v2_program_both_stats_15hz_hook_toys_v2_program_both_stats_15hz_18500"
+                "_hook_toys_v2_real_2026-12-04_00-11-46", "success/2026-12-04_00-21-37"),
+}                                            # all official trials of the paper's 20
 
 
 def main():
