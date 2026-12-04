@@ -10,7 +10,9 @@ What it writes:
   the aligned program; SOURCES; CDG's outputs, and the Hub for episodes not there): every episode's gripper (TCP) path from the recorded joints, the exterior
   camera's calibration, and every 3-6 s joint window as a vector of the both-stats measure's standardized
   descriptors (time and shape parts, each weighted and scaled as the measure costs it, so that its squared
-  length is the measure's cost), with its cost; the same for the measure's held-out DROID windows ("pre").
+  length is the measure's cost) where the window can be described, and every window's cost as the measure
+  scores an episode (a window covering too little path costs FAILED), so that "in_distribution" is the share
+  the paper's tables give; the same for the measure's held-out DROID windows ("pre").
 - median_<source>.jpg: the first exterior frame of each source's median-length episode.
 - sim_paths.npz, sim_v3_start.png, sim_v34_start.png: the gripper path of version 3 and of the final
   version (34) on the same scene (seed 0) in the agent's simulator, with the simulator's exterior camera
@@ -126,7 +128,8 @@ def space(cdg):
     for a, b in zip(bounds[:-1], bounds[1:]):
         v = vector(pre["joints"][a:b])
         if v is not None:
-            vs.append(v); cs.append(ruler.cost_of(pre["joints"][a:b]))
+            vs.append(v)
+        cs.append(ruler.cost_of(pre["joints"][a:b]))
     out["pre/v"], out["pre/cost"] = np.array(vs), np.array(cs)
     np.savez(A / "windows.npz", **{f"w{k}": pre["joints"][bounds[i]:bounds[i + 1]] for k, i in enumerate((0, 1, 2))})
     for name, collection in SOURCES.items():
@@ -140,7 +143,8 @@ def space(cdg):
             for w in grid(np.asarray(q, np.float32), ruler.arms, "episode", 0, 0):
                 v = vector(w.joints)
                 if v is not None:
-                    vs.append(v); cs.append(ruler.cost_of(w.joints))
+                    vs.append(v)
+                cs.append(ruler.cost_of(w.joints))             # every window, as the measure scores an episode
         out[f"{name}/v"], out[f"{name}/cost"] = np.array(vs), np.array(cs)
         lengths = [len(out[f"{name}/{i}/tcp"]) for i in range(len(found))]
         median = list(found)[int(np.argsort(lengths)[len(found) // 2])]
