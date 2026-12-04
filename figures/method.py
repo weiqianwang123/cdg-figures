@@ -147,35 +147,37 @@ separator(X + FW + 0.10)
 # VLM backbone's; here mirrored, the loss where the data arrives (below) and the noise above
 EX, EY = X + FW + 0.20, LOW
 EW, EH = 7.11 - EX, FY + FH - LOW
+ET = EY + EH                                                                  # the panel's top
 c.arrow((X + 0.73, DY + 0.095), (EX - 0.03, DY + 0.095), lw=0.8)             # the data, to the loss
 c.box(EX, EY, EW, EH, BLUE_FILL, BLUE, lw=BW)
-c.text(EX + EW / 2, EY + EH - 0.09, "base model", color=BLUE, fontsize=5.6)
-O = (EW - 1.11) / 2                                                           # the panel's content, centred
-TOK, TH_ = 0.11, 0.05
-BB = [EX + O + 0.11 + 0.15 * k for k in range(3)]                             # the backbone's columns
-AE = [EX + O + 0.72 + 0.15 * k for k in range(2)]                             # the action expert's
-ROWS = (EY + EH - 0.40, EY + EH - 0.74)
+c.text(EX + EW / 2, ET - 0.075, "base model", color=BLUE, fontsize=5.6)
+TOK, TH_, M = 0.11, 0.05, 0.10                                                # a token, and the side margin
+BB = [EX + M + TOK / 2 + 0.19 * k for k in range(3)]                          # the backbone's columns
+AE = [EX + EW - M - 0.06 - TOK / 2 - 0.19 * k for k in (1, 0)]                # the action expert's
+ROWS = (ET - 0.33, ET - 0.65)
 for y in ROWS:
     for x in BB:
         c.box(x - TOK / 2, y - TH_ / 2, TOK, TH_, BLUE_FILL, BLUE, lw=0.5, z=4, round=True)
     for x in AE:
         c.box(x - TOK / 2, y - TH_ / 2, TOK, TH_, TEAL_FILL, TEAL, lw=0.5, z=4, round=True)
-c.box(EX + O + 0.05, EY + EH - 0.64, 1.01, 0.14, "white", "none", lw=0, z=4)
-c.text((BB[0] + BB[-1]) / 2, EY + EH - 0.57, "VLM backbone", color=BLUE, fontsize=3.8)
-c.text((AE[0] + AE[-1]) / 2, EY + EH - 0.57, "action expert", color=TEAL, fontsize=3.8)
-c.text((AE[0] + AE[-1]) / 2, EY + EH - 0.23, "noise", color=MUTED, fontsize=4.0)
+c.box(EX + 0.05, ET - 0.56, EW - 0.10, 0.14, "white", "none", lw=0, z=4)       # the bar between the rows
+c.text((BB[0] + BB[-1]) / 2, ET - 0.49, "VLM backbone", color=BLUE, fontsize=3.9)
+c.text((AE[0] + AE[-1]) / 2, ET - 0.49, "action expert", color=TEAL, fontsize=3.9)
+c.text((AE[0] + AE[-1]) / 2, ET - 0.175, "noise", color=MUTED, fontsize=4.0)
 PILL = (AE[0] - 0.11, DY + 0.095 - 0.07, AE[-1] - AE[0] + 0.22, 0.14)         # the actions, out of the expert
 c.box(*PILL, GOLD_FILL, "none", lw=0, z=4, round=True)
-c.text(PILL[0] + PILL[2] / 2, PILL[1] - 0.045, "actions", color=MUTED, fontsize=3.8)
+c.text(PILL[0] + PILL[2] / 2, PILL[1] + PILL[3] + 0.05, "actions", color=MUTED, fontsize=3.9)
 for x, v in zip(AE, ("1.25", "-0.7")):
     c.box(x - 0.055, PILL[1] + 0.03, 0.11, 0.08, tint(GOLD, 0.45), "none", lw=0, z=5, round=True)
     c.text(x, PILL[1] + 0.07, v, color=GOLD, fontsize=3.4)
-    for y0, y1 in ((EY + EH - 0.28, ROWS[0] + TH_ / 2), (ROWS[0] - TH_ / 2, ROWS[1] + TH_ / 2),
-                   (ROWS[1] - TH_ / 2, PILL[1] + PILL[3])):                   # noise, down through the expert
+    for y0, y1 in ((ET - 0.215, ROWS[0] + TH_ / 2), (ROWS[0] - TH_ / 2, ROWS[1] + TH_ / 2),
+                   (ROWS[1] - TH_ / 2, PILL[1] + PILL[3] + 0.115)):           # noise, down through the expert
         c.arrow((x, y0 - 0.01), (x, y1 + 0.015), color=TEAL, lw=0.5, scale=4, z=3.5)   # under the bar
-c.box(EX + O + 0.04, PILL[1] - 0.04, 0.43, 0.22, "white", BLUE, lw=0.6, z=4)
-c.text(EX + O + 0.255, PILL[1] + 0.07, "flow-matching\nloss", color=BLUE, fontsize=3.6, linespacing=1.1)
-c.arrow((PILL[0] - 0.02, PILL[1] + PILL[3] / 2), (EX + O + 0.47 + 0.02, PILL[1] + PILL[3] / 2), color=INK, lw=0.6)
+LB = (EX + 0.06, PILL[1] - 0.04, 0.50, 0.22)                                   # the loss, where the data arrives
+c.box(*LB, "white", BLUE, lw=0.6, z=4)
+c.text(LB[0] + LB[2] / 2, LB[1] + LB[3] / 2, "flow-matching\nloss", color=BLUE, fontsize=4.0, linespacing=1.1)
+c.arrow((PILL[0] - 0.02, PILL[1] + PILL[3] / 2), (LB[0] + LB[2] + 0.02, PILL[1] + PILL[3] / 2), color=INK,
+        lw=0.6)
 c.text(EX + EW / 2, LABEL, "e) fine-tune", fontsize=6.0)
 c.fig.savefig(OUT / "method.pdf")
 c.fig.savefig(OUT / "method.png", dpi=220)
