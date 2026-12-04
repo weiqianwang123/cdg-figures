@@ -25,7 +25,7 @@ BLUE, BLUE_FILL = "#3D5AFE", "#B3BEFF"
 RED, RED_FILL = "#E0433A", "#F9C9C6"
 HUMAN = "#2F6DB5"
 FRAME, FRAME_LW = "#4A4A4A", 0.6             # every image's frame
-RADIUS = 0.05                                # its corners, inches
+RADIUS = 0.025                               # its corners, inches
 
 
 class Canvas:

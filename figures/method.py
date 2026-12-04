@@ -18,8 +18,8 @@ import numpy as np
 from canvas import (A, GREEN, GREEN_FILL, HUMAN, MUTED, ORANGE, ORANGE_FILL, OUT, RED, RED_FILL, Canvas,
                     dotted)
 
-c = Canvas(7.16, 1.30)
-FY, FW = 0.50, 0.66                         # the row of frames: bottom, width
+c = Canvas(7.16, 1.11)
+FY, FW = 0.32, 0.66                         # the row of frames: bottom, width
 CROP = (210, 95, 470, 335)                  # of the 640x360 exterior camera; the real one's is twice it
 CROP_REAL = tuple(2 * v for v in CROP)
 FH = FW * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0])
@@ -40,12 +40,12 @@ def label(x, y, s, color):
 
 # a) the feature read off the pretraining data: its motion distribution; the objective is to move within it
 for k in range(3):
-    c.image(A / f"droid_{k}.jpg", 0.05 + 0.06 * k, FY + FH - 0.26 - 0.05 * k, 0.46, 0.26, z=3 + k)
+    c.image(A / f"droid_{k}.jpg", 0.05 + 0.05 * k, FY + FH - 0.22 - 0.04 * k, 0.40, 0.22, z=3 + k)
 c.text(0.05, TOP, "pretraining data", color=MUTED, fontsize=4.8, ha="left")
-c.arrow((0.35, FY + FH - 0.36 - 0.03), (0.35, 0.57))
-c.distribution(0.05, 0.22, 0.80, 0.34, "motion distribution")
+c.arrow((0.30, FY + FH - 0.30 - 0.01), (0.30, FY + 0.27))
+c.distribution(0.05, FY, 0.80, 0.26, "motion distribution", fontsize=4.2)
 c.text(0.45, LABEL, "a) the objective", fontsize=6.0)
-c.separator(0.92, 0.16, c.H - 0.04)
+c.separator(0.92, 0.14, c.H - 0.03)
 
 # b) the coding agent, given the demonstration and the objective, with its tools
 sub = c.frame(A / "demo_start.jpg", 0.99, FY, FW, FH, CROP_REAL)
@@ -57,9 +57,9 @@ tag.text(1.03, FY + 0.05, r"$\times$1", color=HUMAN, fontsize=6.5, fontweight="b
 arrow(1.68)
 c.box(1.81, MID - 0.17, 0.48, 0.34, ORANGE_FILL, ORANGE, round=True)
 c.text(2.05, MID, "coding\nagent", color=ORANGE, fontsize=6.2, linespacing=1.05)
-c.ax.plot([0.85, 2.05], [0.39, 0.39], color=GREEN, lw=0.7, zorder=8)          # the objective, to the agent
-c.arrow((2.05, 0.39), (2.05, MID - 0.18), color=GREEN)
-c.text(1.33, 0.445, "objective: move within it", color=GREEN, fontsize=4.4)
+c.ax.plot([0.45, 0.45, 2.05], [FY - 0.01, FY - 0.08, FY - 0.08], color=GREEN, lw=0.7, zorder=8)   # the objective,
+c.arrow((2.05, FY - 0.08), (2.05, MID - 0.18), color=GREEN)                                         # to the agent
+c.text(1.33, FY - 0.13, "objective: move within it", color=GREEN, fontsize=4.2)
 arrow(2.32)
 TH, TG = 0.13, 0.03
 for k, tool in enumerate(("real-to-sim", "segmentation", "pose estimation", "motion planner")):
@@ -67,7 +67,7 @@ for k, tool in enumerate(("real-to-sim", "segmentation", "pose estimation", "mot
     c.box(2.45, ty, 0.60, TH, ORANGE_FILL, ORANGE, lw=0.8, round=True)
     c.text(2.75, ty + TH / 2, tool, color=ORANGE, fontsize=4.4)
 c.text(2.03, LABEL, "b) agent + tools", fontsize=6.0)
-c.separator(3.13, 0.16, c.H - 0.04)
+c.separator(3.13, 0.14, c.H - 0.03)
 
 # c) its program in its simulator: an early version and the final one, framed as the agent's iterations
 c.box(3.20, FY - 0.06, 1.56, FH + 0.24, "#F6F6F6", "#BDBDBD", lw=0.7, z=1, round=True)
@@ -77,7 +77,7 @@ for name, x, color, text in (("v3", 3.24, RED, "version 3"), ("v34", 4.06, GREEN
     label(x + FW / 2, TOP, text, color)
 arrow(3.93)
 c.text(3.98, LABEL, "c) versions in its simulator", fontsize=6.0)
-c.separator(4.84, 0.16, c.H - 0.04)
+c.separator(4.84, 0.14, c.H - 0.03)
 
 # d) the aligned program on the real robot, and the data kept
 sub = c.frame(A / "real_start.jpg", 4.91, FY, FW, FH, CROP_REAL)
@@ -92,9 +92,9 @@ arrow(6.04)
 for k in range(5):                                                         # ... and what is kept
     c.disk(6.30, MID - 0.17 + 0.068 * k, 0.26, 0.082, GREEN_FILL, GREEN, z=3 + k)
 c.text(6.33, MID + 0.30, "N episodes", fontsize=4.4, color=GREEN)
-c.text(6.09, MID - 0.36, "- failures\n- idle frames", fontsize=4.2, color=MUTED, linespacing=1.05)
+c.text(6.09, FY - 0.10, "- failures\n- idle frames", fontsize=4.2, color=MUTED, linespacing=1.05)
 c.text(5.67, LABEL, "d) real-robot data", fontsize=6.0)
-c.separator(6.51, 0.16, c.H - 0.04)
+c.separator(6.51, 0.14, c.H - 0.03)
 
 # e) fine-tuning the base foundation model
 arrow(6.47)
