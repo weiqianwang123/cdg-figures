@@ -7,9 +7,9 @@
     c  the hypothesis and our proposal: the pretraining data's motion distribution (DROID) with each
        source's motion windows on it, each circled at its median, and the aligned program, fine-tuned on
 
-Each source's frame is the first of its median-length real episode, its gripper path a dot every six
-control steps, cropped as Fig. 2 crops its real-robot frame. Each row ends in the fine-tuned model on the
-robot: the last frame of one trial with the gripper's path the same way (assets/rollout_*, from
+Each source's frame is the first of its median-length real episode with the gripper paths of all its
+episodes as thin lines, cropped as Fig. 2 crops its real-robot frame. Each row ends in the fine-tuned model on the
+robot: the last frame of one trial with the gripper's path a dot every six control steps (assets/rollout_*, from
 make_assets.py; "?" until there is one) - the human row a success, the program row a failure, the aligned row
 a success - and its success rate on the task (assets/results.json; "?" until measured). A photo of the operator, assets/teleop_photo.jpg, is inset in the human frame once it
 exists.
@@ -23,7 +23,7 @@ from matplotlib.patches import Circle
 from PIL import Image
 
 import teaser as T
-from canvas import A, BLUE, BLUE_FILL, GREEN, HUMAN, INK, MUTED, OUT, RED, Canvas, dotted
+from canvas import A, BLUE, BLUE_FILL, GREEN, HUMAN, INK, MUTED, OUT, RED, Canvas, dotted, lines
 
 c = Canvas(7.16, 2.14)
 FW, FH = 0.80, 0.74                         # a frame, as in Fig. 2
@@ -40,11 +40,10 @@ MISSED = {"hook_picked_up": "hook not picked up", "hook_touches_toy": "misses th
 
 
 def episode(name, x, y, color, label):
-    """A source's median-length real episode over its first frame, its name above."""
+    """All of a source's real episodes as lines over the first frame of its median-length one, its name above."""
     sub = c.frame(A / f"median_{name}.jpg", x, y, FW, FH, CROP, border=color, lw=1.0)
     n = sum(1 for key in SP.files if key.startswith(f"{name}/") and key.endswith("/tcp"))
-    i = int(np.argsort([len(SP[f"{name}/{m}/tcp"]) for m in range(n)])[n // 2])
-    dotted(sub, SP[f"{name}/{i}/tcp"], SP[f"{name}/K"], SP[f"{name}/T"], CROP, color)
+    lines(sub, [SP[f"{name}/{m}/tcp"] for m in range(n)], SP[f"{name}/K"], SP[f"{name}/T"], CROP, color)
     if name == "human" and (A / "teleop_photo.jpg").exists():
         im = Image.open(A / "teleop_photo.jpg").convert("RGB")
         iw = 0.32

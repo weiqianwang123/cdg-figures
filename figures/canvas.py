@@ -1,6 +1,6 @@
 """What the figures share: the style (monospace, the colours) and a
-canvas in inches with the few things drawn on it (boxes, arrows, text, image frames, dotted gripper
-paths)."""
+canvas in inches with the few things drawn on it (boxes, arrows, text, image frames, gripper paths dotted
+or as lines)."""
 from pathlib import Path
 
 import matplotlib
@@ -90,4 +90,17 @@ def dotted(sub, tcp, K, T, crop, color, every=6, size=3.0):
     sub.add_collection(LineCollection(seg, colors=ramp(len(seg)), lw=0.6, alpha=0.6, capstyle="round", zorder=2))
     i = np.arange(0, len(u), every)
     sub.scatter(u[i], v[i], s=size, c=ramp(len(i)), lw=0, zorder=3)
+    sub.set_xlim(0, crop[2] - crop[0]); sub.set_ylim(crop[3] - crop[1], 0)
+
+
+def lines(sub, paths, K, T, crop, color, lw=0.45, alpha=0.5):
+    """Many gripper paths over one camera frame, each a thin line in a bright version of the colour."""
+    Ti = np.linalg.inv(T)
+    rgb = bright(color)
+    for tcp in paths:
+        c = tcp @ Ti[:3, :3].T + Ti[:3, 3]
+        uv = c @ K.T
+        u = gaussian_filter1d(uv[:, 0] / uv[:, 2] - crop[0], 1.5)
+        v = gaussian_filter1d(uv[:, 1] / uv[:, 2] - crop[1], 1.5)
+        sub.plot(u, v, color=rgb, lw=lw, alpha=alpha, zorder=2)
     sub.set_xlim(0, crop[2] - crop[0]); sub.set_ylim(crop[3] - crop[1], 0)
