@@ -1,5 +1,6 @@
 """Fig. 2, the method: a) the feature read off the pretraining data (DROID frames, assets/droid_*.jpg): its
-motion distribution, the objective being to move within it; b) the coding agent, given the objective and one demonstration (hook_toys_v2
+joint-motion windows (three real ones, assets/windows.npz) and their distribution, the objective being to move
+within it; b) the coding agent, given the objective and one demonstration (hook_toys_v2
 2026-11-28_23-03-40, chosen for a path like the aligned program's; the synthesis was given
 2026-11-28_22-48-09), with its tools; c) its program in its own simulator, an early version against the final
 one on the same scene (seed 0, the layout of the demonstration it was given; sandbox/dev/v3_0 and regress34_0
@@ -50,7 +51,18 @@ def separator(x):
 for k in range(3):
     c.image(A / f"droid_{k}.jpg", 0.05 + 0.06 * k, FY + FH - 0.28 - 0.045 * k, 0.48, 0.28, z=3 + k)
 c.text(0.05, TOP, "pretraining data", color=MUTED, fontsize=4.8, ha="left")
-c.arrow((0.33, FY + FH - 0.37 - 0.04), (0.33, LOW + LH + 0.03))
+c.arrow((0.33, FY + FH - 0.37 - 0.025), (0.33, FY + FH - 0.37 - 0.095))
+W = np.load(A / "windows.npz")                                               # three of its joint windows
+spark = c.fig.add_axes([0.07 / c.W, (LOW + LH + 0.18) / c.H, 0.86 / c.W, 0.14 / c.H])
+for k, key in enumerate(W.files):
+    q = W[key]
+    q = (q - q.mean(0)) / (np.abs(q - q.mean(0)).max() + 1e-6)
+    t = np.linspace(k, k + 0.9, len(q))
+    for j in range(q.shape[1]):
+        spark.plot(t, q[:, j], color=MUTED, lw=0.35, alpha=0.7)
+spark.set_xlim(-0.05, 2.95); spark.set_ylim(-1.25, 1.25); spark.axis("off")
+c.text(0.50, LOW + LH + 0.135, "joint-motion windows", color=MUTED, fontsize=4.0)
+c.arrow((0.33, LOW + LH + 0.10), (0.33, LOW + LH + 0.03))
 c.distribution(0.05, LOW, 0.90, LH, "motion distribution", fontsize=4.4)
 c.text(0.50, LABEL, "a) the feature", fontsize=6.0)
 separator(1.02)

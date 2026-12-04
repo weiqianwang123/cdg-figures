@@ -49,6 +49,7 @@ outputs on a machine that has them; its docstring says where each file comes fro
   two versions of the aligned program in its simulator on the layout of the demonstration it was given, the
   human demonstration Fig. 2 shows, and the real episode closest to the final version's run, all seen from
   the same camera.
+- `windows.npz`: three of the measure's held-out DROID joint windows, Fig. 2 a)'s sparklines.
 - `results.json`: Fig. 1's success rates of the fine-tuned models (`null` = "?").
 - `rollout_<source>.jpg`, `rollouts.npz`, `rollouts.json`: one trial of each fine-tuned model on the robot
   (human and aligned a success, program a failure; last frame, gripper path, which trial and its subgoals),

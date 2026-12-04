@@ -5,6 +5,7 @@ figure scripts.
     <CDG's python> make_assets.py [--cdg /home/robin/CDG] [--only space|simulator|rollouts]
 
 What it writes:
+- windows.npz: three of the measure's held-out pretraining windows (their joints), the sparklines of Fig. 2 a).
 - space.npz, space.json: hook toys' real-world data from three sources (human teleoperation, the program,
   the aligned program; SOURCES; CDG's outputs, and the Hub for episodes not there): every episode's gripper (TCP) path from the recorded joints, the exterior
   camera's calibration, and every 3-6 s joint window as a vector of the both-stats measure's standardized
@@ -125,6 +126,7 @@ def space(cdg):
         if v is not None:
             vs.append(v); cs.append(ruler.cost_of(pre["joints"][a:b]))
     out["pre/v"], out["pre/cost"] = np.array(vs), np.array(cs)
+    np.savez(A / "windows.npz", **{f"w{k}": pre["joints"][bounds[i]:bounds[i + 1]] for k, i in enumerate((0, 1, 2))})
     for name, collection in SOURCES.items():
         found = episodes(cdg, collection)
         vs, cs = [], []
