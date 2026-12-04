@@ -51,7 +51,7 @@ def separator(x):
 for k in range(3):
     c.image(A / f"droid_{k}.jpg", 0.05 + 0.06 * k, FY + FH - 0.28 - 0.045 * k, 0.48, 0.28, z=3 + k)
 c.text(0.05, TOP, "pretraining data", color=MUTED, fontsize=4.8, ha="left")
-c.arrow((0.33, FY + FH - 0.37 - 0.025), (0.33, FY + FH - 0.37 - 0.095))
+c.arrow((0.50, FY + FH - 0.37 - 0.03), (0.50, FY + FH - 0.37 - 0.10))
 W = np.load(A / "windows.npz")                                               # three of its joint windows
 spark = c.fig.add_axes([0.07 / c.W, (LOW + LH + 0.18) / c.H, 0.86 / c.W, 0.14 / c.H])
 for k, key in enumerate(W.files):
@@ -62,7 +62,7 @@ for k, key in enumerate(W.files):
         spark.plot(t, q[:, j], color=MUTED, lw=0.35, alpha=0.7)
 spark.set_xlim(-0.05, 2.95); spark.set_ylim(-1.25, 1.25); spark.axis("off")
 c.text(0.50, LOW + LH + 0.135, "joint-motion windows", color=MUTED, fontsize=4.0)
-c.arrow((0.33, LOW + LH + 0.10), (0.33, LOW + LH + 0.03))
+c.arrow((0.50, LOW + LH + 0.085), (0.50, LOW + LH + 0.02))
 c.distribution(0.05, LOW, 0.90, LH, "motion distribution", fontsize=4.4)
 c.text(0.50, LABEL, "a) the feature", fontsize=6.0)
 separator(1.02)
@@ -98,7 +98,7 @@ separator(AX + AW + 0.08)
 
 # c) its program in its simulator: an early version and the final one, their motion distributions sketched
 X = AX + AW + 0.15
-arrow(X - 0.13)                                                              # the program, into its simulator
+arrow(X - 0.12)                                                              # the program, into its simulator
 c.box(X, LOW - 0.03, 2 * FW + 0.26, TOP + 0.06 - LOW + 0.03, "#F6F6F6", "#BDBDBD", lw=0.7, z=1, round=True)
 for name, x, color, text in (("v3", X + 0.04, RED, "version 3"), ("v34", X + FW + 0.22, GREEN, "version 34")):
     sub = c.frame(A / f"sim_{name}_start.png", x, FY, FW, FH, CROP)
@@ -130,7 +130,7 @@ c.arrow((X + 0.14, FY - 0.03), (X + 0.14, DY + STACK + 0.04))
 for k, failed in enumerate((False, False, True, False, False, False)):     # what was collected ...
     c.disk(X + 0.14, DY + 0.044 * k, 0.26, 0.07, RED_FILL if failed else GREEN_FILL, RED if failed else GREEN,
            z=3 + k)
-arrow(X + 0.31, DY + 0.10)
+arrow(X + 0.31, DY + 0.12)
 c.text(X + 0.30, DY + STACK + 0.12, "- failures\n- idle frames", fontsize=4.0, color=RED, linespacing=1.1, ha="left",
        multialignment="left")
 for k in range(5):                                                         # ... and what is kept
@@ -141,7 +141,7 @@ separator(X + FW + 0.08)
 # e) fine-tuning the base model on them, as DATAFARM draws its VLA fine-tuning (its Fig. 2): the data into a
 # flow-matching loss with the actions the action expert produces from noise, through its tokens, beside the
 # VLM backbone's; here mirrored, the loss where the data arrives (below) and the noise above
-arrow(X + FW + 0.07, DY + 0.10)
+c.arrow((X + FW + 0.05, DY + 0.12), (X + FW + 0.17, DY + 0.12))                  # the data, to the loss
 EX, EW, EY, EH = X + FW + 0.15, 7.11 - (X + FW + 0.15), LOW, FY + FH - LOW
 c.box(EX, EY, EW, EH, BLUE_FILL, BLUE, round=True)
 c.text(EX + EW / 2, EY + EH - 0.09, "base model", color=BLUE, fontsize=5.6)
@@ -158,9 +158,9 @@ c.box(EX + 0.05, EY + EH - 0.64, EW - 0.10, 0.14, "white", "none", lw=0, z=4, ro
 c.text((BB[0] + BB[-1]) / 2, EY + EH - 0.57, "VLM backbone", color=BLUE, fontsize=3.8)
 c.text((AE[0] + AE[-1]) / 2, EY + EH - 0.57, "action expert", color=GREEN, fontsize=3.8)
 c.text((AE[0] + AE[-1]) / 2, EY + EH - 0.23, "noise", color=MUTED, fontsize=4.0)
-PILL = (AE[0] - 0.11, EY + 0.09, AE[-1] - AE[0] + 0.22, 0.14)                 # the actions, out of the expert
+PILL = (AE[0] - 0.11, EY + 0.08, AE[-1] - AE[0] + 0.22, 0.14)                 # the actions, out of the expert
 c.box(*PILL, "#FFF4C2", "none", lw=0, z=4, round=True)
-c.text(PILL[0] + PILL[2] / 2, PILL[1] - 0.05, "actions", color=MUTED, fontsize=4.0)
+c.text(PILL[0] + PILL[2] / 2, PILL[1] - 0.045, "actions", color=MUTED, fontsize=3.8)
 for x, v in zip(AE, ("1.25", "-0.7")):
     c.box(x - 0.055, PILL[1] + 0.03, 0.11, 0.08, "#FFE08A", "none", lw=0, z=5, round=True)
     c.text(x, PILL[1] + 0.07, v, color="#7A5F00", fontsize=3.4)
