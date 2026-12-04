@@ -1,14 +1,14 @@
-"""Fig. 2, the method: a) the task's one demonstration (captures/real_hook_toys_v2_demo, the exterior
-camera's first frame, the operator's gripper path drawn on it), the reference the program's versions
-are read against; b) the coding agent with its tools and its objective; c) its program in its own
-simulator, an early version against the final one on the same scene (seed 0, the demonstration's layout;
-sandbox/dev/v3_0 and regress34_0 of real_hook_toys_v2_codex_both_stats_1201), framed together as the agent's
-own iterations; d) the aligned program on the real robot (the re-collected 15 Hz
-data): the episode whose gripper path is closest to the final version's in the simulator (assets/matched.json,
-0.9 cm apart on average), so the two can be compared; its episodes kept with failures dropped and idle frames
-trimmed; e) fine-tuning the base model. The demonstration, the simulator and the real robot are seen from the
-same exterior camera (the same calibration), cropped alike, a dot every six control steps of the gripper in
-each.
+"""Fig. 2, the method: a) a human demonstration of the task (hook_toys_v2 2026-11-28_23-03-40, chosen for a path
+like the aligned program's; the synthesis was given 2026-11-28_22-48-09), the exterior camera's first frame
+with the operator's gripper path; b) the coding agent with its tools and its objective; c) its program in its
+own simulator, an early version against the final one on the same scene (seed 0, the layout of the
+demonstration it was given; sandbox/dev/v3_0 and regress34_0 of real_hook_toys_v2_codex_both_stats_1201),
+framed together as the agent's own iterations; d) the aligned program on the real robot (the re-collected 15
+Hz data): the episode whose gripper path is closest to the final version's in the simulator
+(assets/matched.json, 0.9 cm apart on average), so the two can be compared; its episodes kept with failures
+dropped and idle frames trimmed; e) fine-tuning the base model. The demonstration, the simulator and the real
+robot are seen from the same exterior camera (the same calibration), cropped alike, a dot every six control
+steps of the gripper in each.
 
     python figures/method.py
 """
@@ -32,8 +32,8 @@ def gap(x0, x1):
 
 # a) one demonstration, the operator's path on it
 x = 0.05
-sub = c.frame(A / "demo_start.png", x, FY, FW, FH, CROP, border=HUMAN, lw=1.0)
-dotted(sub, S["demo/tcp"], S["demo/K"], S["demo/T"], CROP, HUMAN)
+sub = c.frame(A / "demo_start.jpg", x, FY, FW, FH, CROP_REAL, border=HUMAN, lw=1.0)
+dotted(sub, S["demo/tcp"], S["demo/K"], S["demo/T"], CROP_REAL, HUMAN)
 c.text(x + FW / 2, FY + FH + 0.08, "demonstration", color=HUMAN, fontsize=5.6)
 c.text(x + FW / 2, 0.31, '"bring the toy onto\nthe square with\nthe hook"', fontsize=4.6, color=MUTED,
        style="italic", linespacing=1.05)

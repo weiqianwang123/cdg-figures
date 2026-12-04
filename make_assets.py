@@ -16,8 +16,9 @@ What it writes:
   (the real one's calibration; its frames shifted to it, see principal_fixed).
 - real_start.jpg, "real/..." in sim_paths.npz, matched.json: the aligned program's real episode whose gripper
   path is closest to the final version's in the simulator (fetched from the Hub), its first frame and path.
-- demo_start.png and the demonstration's gripper path ("demo/..." in sim_paths.npz): the demonstration the
-  synthesis was given, from the same camera.
+- demo_start.jpg and its gripper path ("demo/..." in sim_paths.npz): a human demonstration of the task
+  (DEMO_SHOWN of the human teleoperation, chosen for a path like the aligned program's; the synthesis itself
+  was given captures/real_hook_toys_v2_demo, the human episode 2026-11-28_22-48-09), from the same camera.
 - rollout_<source>.jpg, rollouts.npz, rollouts.json: a real-robot trial of the model fine-tuned on each
   source's data (ROLLOUTS), fetched from the Hub (qweiw/cdg-data deployments/): the trial's last exterior frame
   and its gripper path; rollouts.json says which trial and how it was judged.
@@ -43,10 +44,9 @@ SOURCES = {                                  # hook toys' real-world data, under
 SYNTHESIS = "real_hook_toys_v2_codex_both_stats_1201"   # the aligned program's synthesis
 RUNS = {"v3": "v3_0", "v34": "regress34_0"}              # its versions shown, on seed 0 (the scene of
                                                          # the demonstration, the real layouts' closest)
-DEMO = "real_hook_toys_v2_demo"                          # the demonstration it was given (captures/)
+DEMO_SHOWN = "2026-11-28_23-03-40"                       # Fig. 2's demonstration: a human episode
 MEASURE = "both_stats_droid_v1"                          # outputs/reference/
 CAMERA = "exterior_image_1_left"
-DEMO_CAMERA = "34032889"
 HUB = "qweiw/cdg-data"
 ROLLOUTS = {                                 # source: (deployment, episode) on the Hub, a trial of the model
     "human": ("hook_toys_v2_hook_toys_v2_19999_hook_toys_v2_real_2026-12-01_16-06-00",       # fine-tuned on
@@ -151,7 +151,7 @@ def space(cdg):
 
 def simulator(cdg):
     """Versions 3 and 34 on seed 0 in the agent's simulator, the demonstration, and the real episode matched to
-    version 34 (sim_paths.npz, sim_*_start.png, demo_start.png, real_start.jpg)."""
+    version 34 (sim_paths.npz, sim_*_start.png, demo_start.jpg, real_start.jpg)."""
     import cv2
 
     dev = cdg / "outputs/synthesis" / SYNTHESIS / "sandbox/dev"
@@ -164,13 +164,13 @@ def simulator(cdg):
         frame = cv2.imread(str(dev / run / "0000_observe_s.png"))
         cv2.imwrite(str(A / f"sim_{name}_start.png"), principal_fixed(frame, paths[f"{name}/K"]))
 
-    # the demonstration the synthesis was given
-    capture = cdg / "outputs/captures" / DEMO
-    trajectory = np.load(capture / "trajectory.npz")
-    camera = json.loads((capture / "capture.json").read_text())["cameras"][DEMO_CAMERA]
-    paths["demo/tcp"] = tcp(trajectory["joint_positions"])
-    paths["demo/K"], paths["demo/T"] = np.array(camera["K"]), np.array(camera["T_base_cam"])
-    (A / "demo_start.png").write_bytes((capture / "frames" / DEMO_CAMERA / "00000_left.png").read_bytes())
+    # a human demonstration of the task, as Fig. 2 shows it
+    get = episodes(cdg, SOURCES["human"])[DEMO_SHOWN]
+    cam = json.loads(get("_meta.json").read_text())["camera_calibration"]["cameras"][CAMERA]
+    paths["demo/tcp"] = tcp(np.load(get("robot_state.npz"))["joint_position"])
+    paths["demo/K"], paths["demo/T"] = np.array(cam["K"]), np.array(cam["T_base_camera"])
+    _, frame = cv2.VideoCapture(str(get("external_cam.mp4"))).read()
+    cv2.imwrite(str(A / "demo_start.jpg"), frame, [cv2.IMWRITE_JPEG_QUALITY, 93])
 
     # the aligned program's real episode closest to version 34's run: the same layout, nearly the same path
     paths.update(matched(paths["v34/tcp"]))
