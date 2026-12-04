@@ -11,7 +11,7 @@ Each source's frame is the first of its median-length real episode, its gripper 
 control steps, cropped as Fig. 2 crops its real-robot frame. Each row ends in the fine-tuned model on the
 robot: the last frame of one trial with the gripper's path the same way (assets/rollout_*, from
 make_assets.py; "?" until there is one) - the human row a success, the program row a failure, the aligned row
-a success - with how many of its trials succeeded above it (assets/results.json; "?" until measured). A photo of the operator, assets/teleop_photo.jpg, is inset in the human frame once it
+a success - and its success rate beside it (assets/results.json; "?" until measured). A photo of the operator, assets/teleop_photo.jpg, is inset in the human frame once it
 exists.
 
     python figures/teaser_v3.py
@@ -55,8 +55,8 @@ def episode(name, x, y, color, label):
 
 def fine_tune(x, y, name, color):
     """From a frame's right edge at x: fine-tune the model on it; then one of its trials on the robot, the last
-    frame with the gripper's path, its outcome on it (assets/rollout_*; "?" until there is one), and above it
-    how many of its trials succeeded (assets/results.json; "?" until measured)."""
+    frame with the gripper's path, its outcome on it (assets/rollout_*; "?" until there is one), and beside it
+    its success rate over its trials (assets/results.json; "?" until measured), in the figure's own type."""
     mid = y + FH / 2
     c.arrow((x + 0.04, mid), (x + 0.33, mid))
     c.text(x + 0.185, mid + 0.07, "fine-tune", fontsize=4.4)
@@ -72,9 +72,12 @@ def fine_tune(x, y, name, color):
         words = r"$\times$ failure"
     top.text(rx + 0.03, y + FH - 0.04, words, color="white", fontsize=4.4, ha="left", va="top",
              bbox=dict(boxstyle="square,pad=0.1", fc=INK, ec="none", alpha=0.7))
+    c.text(rx + FW / 2, y + FH + 0.08, "on the robot", color=MUTED, fontsize=4.8)
     won, n = RESULTS.get(name), RESULTS["trials"]
-    c.text(rx + FW / 2, y + FH + 0.08, f"{'?' if won is None else won} of {n} robot trials succeed", color=color,
-           fontsize=4.6)
+    nx = rx + FW + 0.24
+    c.text(nx, mid + 0.05, "?" if won is None else f"{100 * won / n:.0f}%", color=MUTED if won is None else color,
+           fontsize=6.4)
+    c.text(nx, mid - 0.075, "success", color=MUTED, fontsize=4.4)
 
 
 top = c.overlay()                           # labels over frames
