@@ -60,15 +60,16 @@ class Canvas:
         self.ax.add_patch(Ellipse((x, y), w, h, fc=fc, ec=ec, lw=0.8, zorder=z))
 
     def model(self, x, y, w, h, label, fontsize=5.2):
-        """A robot foundation model, as DATAFARM draws its VLA: a rounded blue box with a row of tokens above
-        and below a bar that carries the label (two lines)."""
+        """A robot foundation model, as DATAFARM draws its VLA: a rounded blue box with rows of tokens above
+        and below a bar that carries the label (two lines); a tall box gets two rows each side."""
         self.box(x, y, w, h, BLUE_FILL, BLUE, round=True)
         n, pw, ph, m = 4, 0.07, 0.04, 0.07
         gx = (w - 2 * m) / n
+        rows = [y + 0.07, y + h - 0.07] if h < 0.9 else [y + 0.07, y + 0.07 + (h - 0.14) / 3, y + h - 0.07 - (h - 0.14) / 3, y + h - 0.07]
         for k in range(n):
             px = x + m + gx * (k + 0.5)
-            self.ax.plot([px] * 2, [y + 0.07, y + h - 0.07], color=BLUE, lw=0.35, alpha=0.5, zorder=3.5)
-            for py in (y + 0.07, y + h - 0.07):
+            self.ax.plot([px] * 2, [rows[0], rows[-1]], color=BLUE, lw=0.35, alpha=0.5, zorder=3.5)
+            for py in rows:
                 self.ax.add_patch(FancyBboxPatch((px - pw / 2, py - ph / 2), pw, ph,
                                                  boxstyle="round,pad=0,rounding_size=0.02", fc="#DCE2FF", ec=BLUE,
                                                  lw=0.5, zorder=4))
