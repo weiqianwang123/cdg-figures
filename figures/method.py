@@ -5,7 +5,8 @@ own simulator, an early version against the final one on the same scene (seed 0,
 demonstration it was given; sandbox/dev/v3_0 and regress34_0 of real_hook_toys_v2_codex_both_stats_1201),
 framed together as the agent's own iterations; d) the aligned program on the real robot (the re-collected 15
 Hz data): the episode whose gripper path is closest to the final version's in the simulator
-(assets/matched.json, 0.9 cm apart on average), so the two can be compared; its episodes kept with failures
+(assets/matched.json, 0.9 cm apart on average), so the two can be compared, the robot ghosted in at the grasp,
+halfway and the release to show it ran so; its episodes kept with failures
 dropped and idle frames trimmed; e) fine-tuning the base model. The demonstration, the simulator and the real
 robot are seen from the same exterior camera (the same calibration), cropped alike, a dot every six control
 steps of the gripper in each.
@@ -68,7 +69,7 @@ gap(4.46, 4.62)
 
 # d) the aligned program on the real robot, and the data kept
 x = 4.62
-sub = c.frame(A / "real_start.jpg", x, FY, FW, FH, CROP_REAL, border=GREEN, lw=1.0)
+sub = c.frame(A / "real_ghost.jpg", x, FY, FW, FH, CROP_REAL, border=GREEN, lw=1.0)
 dotted(sub, S["real/tcp"], S["real/K"], S["real/T"], CROP_REAL, GREEN)
 c.text(x + FW / 2, FY + FH + 0.08, "real robot", color=GREEN, fontsize=5.6)
 gap(x + FW, 5.55)
