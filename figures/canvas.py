@@ -81,12 +81,12 @@ class Canvas:
     @staticmethod
     def bell(ax, x0, w, y0, h, centre, color, ls="-", fill=True, lw=0.7):
         """A bell curve in a strip x0..x0+w, y0..y0+h, its peak at the strip's fraction ``centre``."""
-        t = np.linspace(-2.6, 2.6, 80)
+        t = np.linspace(-2.3, 2.3, 80)
         px = x0 + w * centre + t / 2.6 * w * 0.30
         py = y0 + np.exp(-t ** 2 / 2) * h
         if fill:
             ax.fill_between(px, y0, py, color=color, alpha=0.22, lw=0, zorder=3)
-        ax.plot(px, py, color=color, lw=lw, ls=ls, zorder=4)
+        ax.plot(px, py, color=color, lw=lw, ls=ls, zorder=4, solid_capstyle="round")
 
     def distribution(self, x, y, w, h, label, fontsize=4.4):
         """A motion distribution, the feature read off the pretraining data: a rounded green box with a
