@@ -144,7 +144,7 @@ def main():
     renderer = c.fig.canvas.get_renderer()
     for k, (name, color, label, tag) in enumerate(SOURCES):
         fx = panel_x(k)
-        sub = c.frame(A / f"median_{name}.jpg", fx, FY, FW, FH, CROP, border=color, lw=1.1)
+        sub = c.frame(A / f"median_{name}.jpg", fx, FY, FW, FH, CROP)
         episode(sub, name, color)
         if name == "human" and (A / "teleop_photo.jpg").exists():   # the operator, inset
             im = Image.open(A / "teleop_photo.jpg").convert("RGB")

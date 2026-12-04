@@ -92,7 +92,7 @@ def row(c, top, x, y, name, color, label, who, verdict, vcolor):
     for k in (2, 1):
         c.ax.add_patch(Rectangle((sx + k * SHEET, y + k * SHEET), SW, SH, fc="white", ec=color,
                                  lw=0.5, zorder=3 - k, alpha=0.9))
-    sub = c.frame(A / f"median_{name}.jpg", sx, y, SW, SH, CROP, border=color, lw=0.9)
+    sub = c.frame(A / f"median_{name}.jpg", sx, y, SW, SH, CROP)
     n = sum(1 for key in SP.files if key.startswith(f"{name}/") and key.endswith("/tcp"))
     i = int(np.argsort([len(SP[f"{name}/{m}/tcp"]) for m in range(n)])[n // 2])
     dotted(sub, SP[f"{name}/{i}/tcp"], SP[f"{name}/K"], SP[f"{name}/T"], CROP, color, size=2.4)
@@ -167,7 +167,7 @@ def setting(c, top):
     ty = 0.34
     for k, stem in enumerate(("start", "end")):
         x0 = C1X + 0.03 + k * (tw + 0.08)
-        c.frame(A / "domains" / f"hook_{stem}.jpg", x0, ty, tw, th, HOOK, border=INK, lw=0.5)
+        c.frame(A / "domains" / f"hook_{stem}.jpg", x0, ty, tw, th, HOOK)
         top.text(x0 + tw / 2, ty - 0.065, stem, fontsize=4.2, color=MUTED, ha="center", va="center")
     c.arrow((C1X + 0.03 + tw + 0.012, ty + th / 2), (C1X + 0.03 + tw + 0.068, ty + th / 2), lw=0.7)
 

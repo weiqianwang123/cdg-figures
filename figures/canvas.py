@@ -1,6 +1,6 @@
 """What the figures share: the style (monospace, the colours) and a
-canvas in inches with the few things drawn on it (boxes, arrows, text, image frames, gripper paths dotted
-or as lines)."""
+canvas in inches with the few things drawn on it (boxes, arrows, text, image frames, dotted gripper
+paths)."""
 from pathlib import Path
 
 import matplotlib
@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.collections import LineCollection
 from matplotlib.colors import hsv_to_rgb, rgb_to_hsv, to_rgb
-from matplotlib.patches import Ellipse, FancyArrowPatch, FancyBboxPatch, Rectangle
+from matplotlib.patches import Circle, Ellipse, FancyArrowPatch, FancyBboxPatch
 from PIL import Image
 from scipy.ndimage import gaussian_filter1d
 
@@ -24,6 +24,8 @@ GREEN, GREEN_FILL = "#2FA84F", "#B8EFC6"
 BLUE, BLUE_FILL = "#3D5AFE", "#B3BEFF"
 RED, RED_FILL = "#E0433A", "#F9C9C6"
 HUMAN = "#2F6DB5"
+FRAME, FRAME_LW = "#4A4A4A", 0.6             # every image's frame
+RADIUS = 0.05                                # its corners, inches
 
 
 class Canvas:
@@ -46,8 +48,9 @@ class Canvas:
         self.ax.add_patch(FancyArrowPatch(p0, p1, arrowstyle="-|>", mutation_scale=scale, lw=lw, color=color,
                                           zorder=8, shrinkA=0, shrinkB=0))
 
-    def box(self, x, y, w, h, fc, ec, lw=1.0, z=3):
-        self.ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="square,pad=0", fc=fc, ec=ec, lw=lw, zorder=z))
+    def box(self, x, y, w, h, fc, ec, lw=1.0, z=3, round=False, ls="-"):  # pylint: disable=redefined-builtin
+        style = f"round,pad=0,rounding_size={RADIUS}" if round else "square,pad=0"
+        self.ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=style, fc=fc, ec=ec, lw=lw, ls=ls, zorder=z))
 
     def text(self, x, y, s, **kw):
         self.ax.text(x, y, s, **({"ha": "center", "va": "center", "fontsize": 6.5, "color": INK,
@@ -56,12 +59,45 @@ class Canvas:
     def disk(self, x, y, w, h, fc, ec, z):
         self.ax.add_patch(Ellipse((x, y), w, h, fc=fc, ec=ec, lw=0.8, zorder=z))
 
-    def frame(self, path, x, y, w, h, crop, border=INK, lw=0.6, z=4):
+    def model(self, x, y, w, h, label, fontsize=5.6):
+        """A robot foundation model, as DATAFARM draws its VLA: a rounded blue box with two rows of units on
+        the left, the label on the right."""
+        self.box(x, y, w, h, BLUE_FILL, BLUE, round=True)
+        r, gx, x0 = 0.024, 0.075, x + 0.07
+        for row in (0.30, 0.70):
+            for k in range(2):
+                self.ax.add_patch(Circle((x0 + gx * k, y + h * row), r, fc="white", ec=BLUE, lw=0.6, zorder=4))
+        for k in range(2):
+            self.ax.plot([x0 + gx * k] * 2, [y + h * 0.30 + r, y + h * 0.70 - r], color=BLUE, lw=0.4, zorder=3.5)
+        left = x0 + gx + r + 0.03
+        self.text((left + x + w - 0.03) / 2, y + h / 2, label, color=BLUE, fontsize=fontsize, linespacing=1.05)
+
+    def separator(self, x, y0, y1):
+        """A dashed vertical rule between a figure's stages."""
+        self.ax.plot([x, x], [y0, y1], color="#B5B5B5", lw=0.6, ls=(0, (2.5, 2)), zorder=1)
+
+    def frame(self, path, x, y, w, h, crop, z=4):
+        """An image's crop at (x, y), w by h inches, in the frame style every image has (rounded, FRAME);
+        returns its axes (pixel coordinates of the crop) to draw on."""
         im = Image.open(path).convert("RGB").crop(crop)
         sub = self.fig.add_axes([x / self.W, y / self.H, w / self.W, h / self.H])
-        sub.imshow(np.asarray(im)); sub.axis("off"); sub.set_zorder(z)
-        self.ax.add_patch(Rectangle((x, y), w, h, fc="none", ec=border, lw=lw, zorder=10))
+        art = sub.imshow(np.asarray(im)); sub.axis("off"); sub.set_zorder(z)
+        cw, ch = crop[2] - crop[0], crop[3] - crop[1]
+        art.set_clip_path(FancyBboxPatch((-0.5, -0.5), cw, ch, boxstyle=f"round,pad=0,rounding_size={RADIUS * cw / w}",
+                                         transform=sub.transData))
+        self.outline(x, y, w, h)
         return sub
+
+    def image(self, path, x, y, w, h, z=4):
+        """An image at (x, y), w by h inches on the canvas itself, in the same frame style."""
+        art = self.ax.imshow(np.asarray(Image.open(path).convert("RGB")), extent=(x, x + w, y, y + h), zorder=z)
+        art.set_clip_path(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={RADIUS}",
+                                         transform=self.ax.transData))
+        self.outline(x, y, w, h, z + 0.5)
+
+    def outline(self, x, y, w, h, z=10):
+        """The frame every image has: rounded, FRAME's colour and width."""
+        self.box(x, y, w, h, "none", FRAME, lw=FRAME_LW, z=z, round=True)
 
 
 def bright(color, value=0.93):
@@ -92,15 +128,3 @@ def dotted(sub, tcp, K, T, crop, color, every=6, size=3.0):
     sub.scatter(u[i], v[i], s=size, c=ramp(len(i)), lw=0, zorder=3)
     sub.set_xlim(0, crop[2] - crop[0]); sub.set_ylim(crop[3] - crop[1], 0)
 
-
-def lines(sub, paths, K, T, crop, color, lw=0.45, alpha=0.5):
-    """Many gripper paths over one camera frame, each a thin line in a bright version of the colour."""
-    Ti = np.linalg.inv(T)
-    rgb = bright(color)
-    for tcp in paths:
-        c = tcp @ Ti[:3, :3].T + Ti[:3, 3]
-        uv = c @ K.T
-        u = gaussian_filter1d(uv[:, 0] / uv[:, 2] - crop[0], 1.5)
-        v = gaussian_filter1d(uv[:, 1] / uv[:, 2] - crop[1], 1.5)
-        sub.plot(u, v, color=rgb, lw=lw, alpha=alpha, zorder=2)
-    sub.set_xlim(0, crop[2] - crop[0]); sub.set_ylim(crop[3] - crop[1], 0)

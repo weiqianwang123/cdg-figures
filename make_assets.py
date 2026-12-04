@@ -14,9 +14,8 @@ What it writes:
 - sim_paths.npz, sim_v3_start.png, sim_v34_start.png: the gripper path of version 3 and of the final
   version (34) on the same scene (seed 0) in the agent's simulator, with the simulator's exterior camera
   (the real one's calibration; its frames shifted to it, see principal_fixed).
-- real_start.jpg, real_ghost.jpg, "real/..." in sim_paths.npz, matched.json: the aligned program's real episode
-  whose gripper path is closest to the final version's in the simulator (fetched from the Hub): its first
-  frame, the same with the robot ghosted in at the grasp, halfway and the release (GHOST), and its path.
+- real_start.jpg, "real/..." in sim_paths.npz, matched.json: the aligned program's real episode whose gripper
+  path is closest to the final version's in the simulator (fetched from the Hub), its first frame and path.
 - demo_start.jpg and its gripper path ("demo/..." in sim_paths.npz): a human demonstration of the task
   (DEMO_SHOWN of the human teleoperation, chosen for a path like the aligned program's; the synthesis itself
   was given captures/real_hook_toys_v2_demo, the human episode 2026-11-28_22-48-09), from the same camera.
@@ -49,7 +48,6 @@ DEMO_SHOWN = "2026-11-28_23-03-40"                       # Fig. 2's demonstratio
 MEASURE = "both_stats_droid_v1"                          # outputs/reference/
 CAMERA = "exterior_image_1_left"
 HUB = "qweiw/cdg-data"
-GHOST = 0.3                                  # how opaque the robot's later poses are in real_ghost.jpg
 ROLLOUTS = {                                 # source: (deployment, episode) on the Hub, a trial of the model
     "human": ("hook_toys_v2_hook_toys_v2_19999_hook_toys_v2_real_2026-12-01_16-06-00",       # fine-tuned on
               "success/2026-12-01_16-07-23"),                                                # its data
@@ -213,37 +211,13 @@ def matched(sim_tcp):
         paths = {e: tcp(np.load(get(e, "robot_state.npz"))["joint_position"]) for e in episodes}
         best = min(episodes, key=lambda e: distance(sim_tcp, paths[e]))
         cam = json.loads(Path(get(best, "_meta.json")).read_text())["camera_calibration"]["cameras"][CAMERA]
-        gripper = np.load(get(best, "robot_state.npz"))["gripper_position"].ravel()
-        video = cv2.VideoCapture(get(best, "external_cam.mp4"))
-        frames = []
-        while True:
-            ok, frame = video.read()
-            if not ok:
-                break
-            frames.append(frame)
-    cv2.imwrite(str(A / "real_start.jpg"), frames[0], [cv2.IMWRITE_JPEG_QUALITY, 93])
-    closed = (gripper > 0.5).astype(int)
-    grasp, release = (np.flatnonzero(np.diff(closed)) + 1)[[0, -1]]
-    cv2.imwrite(str(A / "real_ghost.jpg"), ghosted(frames, [grasp, (grasp + release) // 2, release]),
-                [cv2.IMWRITE_JPEG_QUALITY, 93])
+        _, frame = cv2.VideoCapture(get(best, "external_cam.mp4")).read()
+    cv2.imwrite(str(A / "real_start.jpg"), frame, [cv2.IMWRITE_JPEG_QUALITY, 93])
     about = {"episode": best, "sim_run": RUNS["v34"], "distance_cm": round(100 * distance(sim_tcp, paths[best]), 2),
              "of": len(episodes)}
     (A / "matched.json").write_text(json.dumps(about, indent=1))
     print("matched", about)
     return {"real/tcp": paths[best], "real/K": np.array(cam["K"]), "real/T": np.array(cam["T_base_camera"])}
-
-
-def ghosted(frames, moments):
-    """The first frame with what moved by each of the moments (the robot, what it holds) blended in at GHOST."""
-    import cv2
-    base = frames[0].astype(np.float32)
-    out = base.copy()
-    for i in moments:
-        frame = frames[int(i)].astype(np.float32)
-        moved = cv2.GaussianBlur(np.abs(frame - base).max(2), (0, 0), 4) > 30
-        alpha = cv2.GaussianBlur(moved.astype(np.float32), (0, 0), 5)[..., None] * GHOST
-        out = out * (1 - alpha) + frame * alpha
-    return out.clip(0, 255).astype(np.uint8)
 
 
 def rollouts(cdg):  # pylint: disable=unused-argument

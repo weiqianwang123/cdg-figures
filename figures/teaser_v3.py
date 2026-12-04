@@ -7,9 +7,9 @@
     c  the hypothesis and our proposal: the pretraining data's motion distribution (DROID) with each
        source's motion windows on it, each circled at its median, and the aligned program, fine-tuned on
 
-Each source's frame is the first of its median-length real episode with the gripper paths of all its
-episodes as thin lines, cropped as Fig. 2 crops its real-robot frame. Each row ends in the fine-tuned model on the
-robot: the last frame of one trial with the gripper's path a dot every six control steps (assets/rollout_*, from
+Each source's frame is the first of its median-length real episode, its gripper path a dot every six
+control steps, cropped as Fig. 2 crops its real-robot frame. Each row ends in the fine-tuned model on the
+robot: the last frame of one trial with the gripper's path the same way (assets/rollout_*, from
 make_assets.py; "?" until there is one) - the human row a success, the program row a failure, the aligned row
 a success - and its success rate on the task (assets/results.json; "?" until measured). A photo of the operator, assets/teleop_photo.jpg, is inset in the human frame once it
 exists.
@@ -23,7 +23,7 @@ from matplotlib.patches import Circle
 from PIL import Image
 
 import teaser as T
-from canvas import A, BLUE, BLUE_FILL, GREEN, HUMAN, INK, MUTED, OUT, RED, Canvas, dotted, lines
+from canvas import A, BLUE, FRAME, FRAME_LW, GREEN, HUMAN, INK, MUTED, OUT, RED, Canvas, dotted
 
 c = Canvas(7.16, 2.14)
 FW, FH = 0.80, 0.74                         # a frame, as in Fig. 2
@@ -40,17 +40,16 @@ MISSED = {"hook_picked_up": "hook not picked up", "hook_touches_toy": "misses th
 
 
 def episode(name, x, y, color, label):
-    """All of a source's real episodes as lines over the first frame of its median-length one, its name above."""
-    sub = c.frame(A / f"median_{name}.jpg", x, y, FW, FH, CROP, border=color, lw=1.0)
+    """A source's median-length real episode over its first frame, its name above."""
+    sub = c.frame(A / f"median_{name}.jpg", x, y, FW, FH, CROP)
     n = sum(1 for key in SP.files if key.startswith(f"{name}/") and key.endswith("/tcp"))
-    lines(sub, [SP[f"{name}/{m}/tcp"] for m in range(n)], SP[f"{name}/K"], SP[f"{name}/T"], CROP, color)
+    i = int(np.argsort([len(SP[f"{name}/{m}/tcp"]) for m in range(n)])[n // 2])
+    dotted(sub, SP[f"{name}/{i}/tcp"], SP[f"{name}/K"], SP[f"{name}/T"], CROP, color)
     if name == "human" and (A / "teleop_photo.jpg").exists():
-        im = Image.open(A / "teleop_photo.jpg").convert("RGB")
+        im = Image.open(A / "teleop_photo.jpg")
         iw = 0.32
         ih = iw * im.size[1] / im.size[0]
-        c.ax.imshow(np.asarray(im), extent=(x + FW - iw - 0.02, x + FW - 0.02, y + 0.02, y + 0.02 + ih),
-                    zorder=12)
-        c.box(x + FW - iw - 0.02, y + 0.02, iw, ih, "none", "white", lw=0.7, z=13)
+        c.image(A / "teleop_photo.jpg", x + FW - iw - 0.02, y + 0.02, iw, ih, z=12)
     c.text(x + FW / 2, y + FH + 0.08, label, color=color, fontsize=5.6)
 
 
@@ -63,12 +62,12 @@ def fine_tune(x, y, name, color):
     c.text(x + 0.185, mid + 0.07, "fine-tune", fontsize=4.4)
     rx = x + 0.36
     if name in ROLLOUT:
-        sub = c.frame(A / f"rollout_{name}.jpg", rx, y, FW, FH, CROP, border=color, lw=1.0)
+        sub = c.frame(A / f"rollout_{name}.jpg", rx, y, FW, FH, CROP)
         dotted(sub, ROLL[f"{name}/tcp"], ROLL[f"{name}/K"], ROLL[f"{name}/T"], CROP, color)
         missed = [s for s, done in ROLLOUT[name]["subgoals"].items() if not done]
         words = rf"$\times$ {MISSED[missed[0]]}" if missed else r"$\checkmark$ success"
     else:
-        c.box(rx, y, FW, FH, "#F4F4F4", "#C8C8C8", lw=0.5)
+        c.box(rx, y, FW, FH, "#F4F4F4", FRAME, lw=FRAME_LW, round=True)
         c.text(rx + FW / 2, mid, "?", color=MUTED, fontsize=8.0)
         words = r"$\times$ failure"
     top.text(rx + 0.03, y + FH - 0.04, words, color="white", fontsize=4.4, ha="left", va="top",
@@ -86,13 +85,10 @@ top = c.overlay()                           # labels over frames
 # ---------------------------------------------------------------- a) the setting
 for k in range(3):                          # DROID, three frames of it
     x0, y0 = 0.05 + 0.05 * k, ROW_A + 0.36 - 0.045 * k
-    c.ax.imshow(np.asarray(Image.open(A / f"droid_{k}.jpg").convert("RGB")),
-                extent=(x0, x0 + 0.56, y0, y0 + 0.315), zorder=3 + k)
-    c.box(x0, y0, 0.56, 0.315, "none", INK, lw=0.5, z=3.5 + k)
+    c.image(A / f"droid_{k}.jpg", x0, y0, 0.56, 0.315, z=3 + k)
 c.text(0.05, ROW_A + FH + 0.08, "pretraining data (DROID)", color=MUTED, fontsize=5.0, ha="left")
 c.arrow((0.75, ROW_A + 0.42), (0.88, ROW_A + 0.42))
-c.box(0.90, ROW_A + 0.25, 0.66, 0.34, BLUE_FILL, BLUE)
-c.text(1.23, ROW_A + 0.42, "pretrained\nmodel", color=BLUE, fontsize=5.6, linespacing=1.05)
+c.model(0.90, ROW_A + 0.22, 0.66, 0.40, "pretrained\nmodel", fontsize=5.0)
 c.arrow((1.23, ROW_A + 0.23), (1.23, ROW_B + FH + 0.17), color=BLUE)
 c.text(1.29, ROW_A + 0.01, "fine-tune on\nN episodes:", fontsize=4.8, ha="left", multialignment="left",
        linespacing=1.15)
@@ -101,7 +97,7 @@ TW = 0.79
 TH = TW * (TASK[3] - TASK[1]) / (TASK[2] - TASK[0])
 for k, stem in enumerate(("start", "end")):
     x0 = 0.05 + k * (TW + 0.05)
-    c.frame(A / "domains" / f"hook_{stem}.jpg", x0, ROW_B, TW, TH, TASK, lw=0.6)
+    c.frame(A / "domains" / f"hook_{stem}.jpg", x0, ROW_B, TW, TH, TASK)
     top.text(x0 + 0.03, ROW_B + TH - 0.04, stem, color="white", fontsize=4.4, ha="left", va="top",
              bbox=dict(boxstyle="square,pad=0.1", fc=INK, ec="none", alpha=0.7))
 c.text(0.86, ROW_B + TH + 0.08, '"bring the toy onto the square with the hook"', color=MUTED, fontsize=4.5,
@@ -118,7 +114,7 @@ fine_tune(X2 + FW, ROW_B, "program", RED)
 c.text(X2 + 1.18, LABEL, "b) which data to fine-tune on?", fontsize=6.0)
 
 # ---------------------------------------------------------------- c) the hypothesis, and our proposal
-X3 = 4.50
+X3 = 4.62
 c.ax.plot([4.38, 4.38], [0.18, c.H - 0.04], color="#D6D6D6", lw=0.6, zorder=1)
 median = T.mountain(c.fig, MOUNTAIN, c.W, c.H, circles=False, elev=22, zaspect=0.80)
 over = c.overlay()
