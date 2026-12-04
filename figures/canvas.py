@@ -77,16 +77,21 @@ class Canvas:
                                          boxstyle="round,pad=0,rounding_size=0.02", fc="white", ec="none", zorder=4))
         self.text(x + w / 2, y + h / 2, label, color=BLUE, fontsize=fontsize, linespacing=1.05)
 
+    @staticmethod
+    def bell(ax, x0, w, y0, h, centre, color, ls="-", fill=True, lw=0.7):
+        """A bell curve in a strip x0..x0+w, y0..y0+h, its peak at the strip's fraction ``centre``."""
+        t = np.linspace(-2.6, 2.6, 80)
+        px = x0 + w * centre + t / 2.6 * w * 0.30
+        py = y0 + np.exp(-t ** 2 / 2) * h
+        if fill:
+            ax.fill_between(px, y0, py, color=color, alpha=0.22, lw=0, zorder=3)
+        ax.plot(px, py, color=color, lw=lw, ls=ls, zorder=4)
+
     def distribution(self, x, y, w, h, label, fontsize=4.4):
         """A motion distribution, the feature read off the pretraining data: a rounded green box with a
         filled bell curve over its label."""
         self.box(x, y, w, h, "#E9F8EE", GREEN, lw=0.8, round=True)
-        t = np.linspace(-2.6, 2.6, 80)
-        bell = np.exp(-t ** 2 / 2)
-        px = x + w * 0.5 + t / 2.6 * w * 0.38
-        py = y + h * 0.34 + bell * h * 0.50
-        self.ax.fill_between(px, y + h * 0.34, py, color=GREEN, alpha=0.22, lw=0, zorder=3)
-        self.ax.plot(px, py, color=GREEN, lw=0.7, zorder=4)
+        self.bell(self.ax, x, w, y + h * 0.34, h * 0.50, 0.5, GREEN)
         self.text(x + w / 2, y + h * 0.17, label, color=GREEN, fontsize=fontsize)
 
     def separator(self, x, y0, y1):

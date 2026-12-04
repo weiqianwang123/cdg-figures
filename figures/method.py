@@ -3,7 +3,8 @@ motion distribution, the objective being to move within it; b) the coding agent,
 2026-11-28_23-03-40, chosen for a path like the aligned program's; the synthesis was given
 2026-11-28_22-48-09), with its tools; c) its program in its own simulator, an early version against the final
 one on the same scene (seed 0, the layout of the demonstration it was given; sandbox/dev/v3_0 and regress34_0
-of real_hook_toys_v2_codex_both_stats_1201), framed together as the agent's own iterations; d) the aligned
+of real_hook_toys_v2_codex_both_stats_1201), framed together as the agent's own iterations, with a sketch
+of their motion distributions moving onto the pretraining data's (dashed); d) the aligned
 program on the real robot (the re-collected 15 Hz data): the episode whose gripper path is closest to the
 final version's in the simulator (assets/matched.json, 0.9 cm apart on average), its episodes kept with
 failures dropped and idle frames trimmed; e) fine-tuning the base model. The demonstration, the simulator and
@@ -15,11 +16,11 @@ same length.
 """
 import numpy as np
 
-from canvas import (A, GREEN, GREEN_FILL, HUMAN, MUTED, ORANGE, ORANGE_FILL, OUT, RED, RED_FILL, Canvas,
+from canvas import (A, GREEN, GREEN_FILL, HUMAN, INK, MUTED, ORANGE, ORANGE_FILL, OUT, RED, RED_FILL, Canvas,
                     dotted)
 
-c = Canvas(7.16, 1.11)
-FY, FW = 0.32, 0.66                         # the row of frames: bottom, width
+c = Canvas(7.16, 1.36)
+FY, FW = 0.57, 0.66                         # the row of frames: bottom, width
 CROP = (210, 95, 470, 335)                  # of the 640x360 exterior camera; the real one's is twice it
 CROP_REAL = tuple(2 * v for v in CROP)
 FH = FW * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0])
@@ -45,7 +46,7 @@ c.text(0.05, TOP, "pretraining data", color=MUTED, fontsize=4.8, ha="left")
 c.arrow((0.30, FY + FH - 0.30 - 0.01), (0.30, FY + 0.27))
 c.distribution(0.05, FY, 0.80, 0.26, "motion distribution", fontsize=4.2)
 c.text(0.45, LABEL, "a) the objective", fontsize=6.0)
-c.separator(0.92, 0.14, c.H - 0.03)
+c.separator(0.92, 0.16, c.H - 0.03)
 
 # b) the coding agent, given the demonstration and the objective, with its tools
 sub = c.frame(A / "demo_start.jpg", 0.99, FY, FW, FH, CROP_REAL)
@@ -67,17 +68,26 @@ for k, tool in enumerate(("real-to-sim", "segmentation", "pose estimation", "mot
     c.box(2.45, ty, 0.60, TH, ORANGE_FILL, ORANGE, lw=0.8, round=True)
     c.text(2.75, ty + TH / 2, tool, color=ORANGE, fontsize=4.4)
 c.text(2.03, LABEL, "b) agent + tools", fontsize=6.0)
-c.separator(3.13, 0.14, c.H - 0.03)
+c.separator(3.13, 0.16, c.H - 0.03)
 
 # c) its program in its simulator: an early version and the final one, framed as the agent's iterations
-c.box(3.20, FY - 0.06, 1.56, FH + 0.24, "#F6F6F6", "#BDBDBD", lw=0.7, z=1, round=True)
+c.box(3.20, FY - 0.36, 1.56, FH + 0.54, "#F6F6F6", "#BDBDBD", lw=0.7, z=1, round=True)
+SX, SW, SY, SH = 3.30, 1.36, FY - 0.26, 0.15                               # its motion, by version (a sketch)
+c.ax.plot([SX, SX + SW], [SY, SY], color="#BDBDBD", lw=0.5, zorder=3)
+c.bell(c.ax, SX, SW, SY, SH, 0.30, MUTED, ls=(0, (2, 1.5)), fill=False, lw=0.6)   # the pretraining data's
+c.bell(c.ax, SX, SW, SY, SH, 0.74, RED)                                            # version 3's, off it
+c.bell(c.ax, SX, SW, SY, SH, 0.36, GREEN)                                          # version 34's, within it
+c.arrow((SX + SW * 0.74 - 0.06, SY + SH + 0.02), (SX + SW * 0.36 + 0.08, SY + SH + 0.02), color=INK, lw=0.6)
+c.text(SX + SW * 0.30 - 0.06, SY + SH + 0.05, "pretraining data", color=MUTED, fontsize=4.0, ha="right")
+c.text(SX + SW * 0.74, SY - 0.045, "version 3", color=RED, fontsize=4.0)
+c.text(SX + SW * 0.36, SY - 0.045, "version 34", color=GREEN, fontsize=4.0)
 for name, x, color, text in (("v3", 3.24, RED, "version 3"), ("v34", 4.06, GREEN, "version 34")):
     sub = c.frame(A / f"sim_{name}_start.png", x, FY, FW, FH, CROP)
     dotted(sub, S[f"{name}/tcp"], S[f"{name}/K"], S[f"{name}/T"], CROP, color)
     label(x + FW / 2, TOP, text, color)
 arrow(3.93)
 c.text(3.98, LABEL, "c) versions in its simulator", fontsize=6.0)
-c.separator(4.84, 0.14, c.H - 0.03)
+c.separator(4.84, 0.16, c.H - 0.03)
 
 # d) the aligned program on the real robot, and the data kept
 sub = c.frame(A / "real_start.jpg", 4.91, FY, FW, FH, CROP_REAL)
@@ -94,7 +104,7 @@ for k in range(5):                                                         # ...
 c.text(6.28, MID + 0.30, "N episodes", fontsize=4.4, color=GREEN)
 c.text(6.09, FY - 0.10, "- failures\n- idle frames", fontsize=4.2, color=MUTED, linespacing=1.05)
 c.text(5.67, LABEL, "d) real-robot data", fontsize=6.0)
-c.separator(6.53, 0.14, c.H - 0.03)
+c.separator(6.53, 0.16, c.H - 0.03)
 
 # e) fine-tuning the base foundation model
 arrow(6.47)
