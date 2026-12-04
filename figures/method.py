@@ -89,15 +89,15 @@ c.text(X, 0.345, "succeed, and\nmove within it", color=TEAL, fontsize=5.0, ha="l
        linespacing=1.1)
 AX, AW = X + FW + 0.20, 0.76
 arrow(X + FW + 0.03, AX - 0.03)
-c.ax.plot([X + 0.56, AX - 0.10, AX - 0.10], [0.40, 0.40, MID - 0.14], color=INK, lw=0.8, zorder=8,
+c.ax.plot([X + 0.56, AX - 0.13, AX - 0.13], [0.40, 0.40, MID - 0.14], color=INK, lw=0.8, zorder=8,
           solid_joinstyle="miter")                                              # the objective, into the agent
-arrow(AX - 0.10, AX - 0.03, MID - 0.14)
+arrow(AX - 0.13, AX - 0.03, MID - 0.14)
 box(AX, MID - 0.21, AW, 0.42, PURPLE, PURPLE_FILL, "coding\nagent", 6.2)
 c.text(AX + AW / 2, 0.675, "its tools", color=MUTED, fontsize=4.2)
-CH = 0.088
+CH = 0.09
 for k, tool in enumerate(("real-to-sim", "segmentation", "pose estimation", "motion planner")):
-    box(AX, 0.635 - CH - k * (CH + 0.012), AW, CH, PURPLE, PURPLE_FILL, tool, 4.4)
-box(AX, 0.635 - 4 * (CH + 0.012) - 0.06, AW, 0.06, PURPLE, PURPLE_FILL, "...", 4.4)     # and others
+    box(AX, 0.635 - CH - k * (CH + 0.012), AW, CH, PURPLE, PURPLE_FILL, tool, 4.1)
+box(AX, 0.635 - 4 * (CH + 0.012) - 0.06, AW, 0.06, PURPLE, PURPLE_FILL, "...", 4.1)     # and others
 c.text((X + AX + AW) / 2, LABEL, "b) the agent", fontsize=6.0)
 separator(AX + AW + 0.07)
 
@@ -138,7 +138,7 @@ for k, failed in enumerate((False, False, True, False, False, False)):     # wha
 c.arrow((X + 0.28, DY + 0.095), (X + 0.44, DY + 0.095), lw=0.8)
 for k in range(5):                                                         # ... and what is kept
     c.disk(X + 0.58, DY + 0.038 * k, 0.24, 0.058, TEAL_FILL, TEAL, z=3 + k)
-c.text(X + 0.22, 0.545, "- failures\n- idle frames", color=RED, fontsize=4.0, ha="left", multialignment="left",
+c.text(X + 0.22, 0.525, "- failures\n- idle frames", color=RED, fontsize=4.0, ha="left", multialignment="left",
        linespacing=1.1)
 c.text(X + FW / 2, LABEL, "d) robot data", fontsize=6.0)
 separator(X + FW + 0.10)
@@ -174,7 +174,7 @@ for x, v in zip(AE, ("1.25", "-0.7")):
     for y0, y1 in ((ET - 0.24, ROWS[0] + TH_ / 2), (ROWS[0] - TH_ / 2, ROWS[1] + TH_ / 2),
                    (ROWS[1] - TH_ / 2, PILL[1] + PILL[3] + 0.085)):           # noise, down through the expert
         c.arrow((x, y0 - 0.01), (x, y1 + 0.015), color=TEAL, lw=0.5, scale=4, z=3.5)   # under the bar
-LB = (BB[0] - TOK / 2, PILL[1] - 0.04, 0.50, 0.22)                             # the loss, where the data arrives
+LB = (BB[0] - TOK / 2, PILL[1] - 0.02, 0.50, 0.18)                             # the loss, where the data arrives
 c.box(*LB, "white", BLUE, lw=0.6, z=4)
 c.text(LB[0] + LB[2] / 2, LB[1] + LB[3] / 2, "flow-matching\nloss", color=BLUE, fontsize=3.9, linespacing=1.1)
 c.arrow((PILL[0] - 0.02, PILL[1] + PILL[3] / 2), (LB[0] + LB[2] + 0.02, PILL[1] + PILL[3] / 2), color=INK,
