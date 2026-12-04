@@ -59,18 +59,33 @@ class Canvas:
     def disk(self, x, y, w, h, fc, ec, z):
         self.ax.add_patch(Ellipse((x, y), w, h, fc=fc, ec=ec, lw=0.8, zorder=z))
 
-    def model(self, x, y, w, h, label, fontsize=5.6):
-        """A robot foundation model, as DATAFARM draws its VLA: a rounded blue box with two rows of units on
-        the left, the label on the right."""
+    def model(self, x, y, w, h, label, fontsize=5.2):
+        """A robot foundation model: a rounded blue box with a small network (three layers of units, joined)
+        over its label."""
         self.box(x, y, w, h, BLUE_FILL, BLUE, round=True)
-        r, gx, x0 = 0.024, 0.075, x + 0.07
-        for row in (0.30, 0.70):
-            for k in range(2):
-                self.ax.add_patch(Circle((x0 + gx * k, y + h * row), r, fc="white", ec=BLUE, lw=0.6, zorder=4))
-        for k in range(2):
-            self.ax.plot([x0 + gx * k] * 2, [y + h * 0.30 + r, y + h * 0.70 - r], color=BLUE, lw=0.4, zorder=3.5)
-        left = x0 + gx + r + 0.03
-        self.text((left + x + w - 0.03) / 2, y + h / 2, label, color=BLUE, fontsize=fontsize, linespacing=1.05)
+        r = 0.016
+        layers = [(x + w * fx, [y + h * (0.50 + 0.40 * (k / (n - 1) - 0.5)) for k in range(n)])
+                  for fx, n in ((0.24, 3), (0.50, 4), (0.76, 3))]
+        for (xa, ya), (xb, yb) in zip(layers[:-1], layers[1:]):
+            for a in ya:
+                for b in yb:
+                    self.ax.plot([xa, xb], [a, b], color=BLUE, lw=0.25, alpha=0.55, zorder=3.5)
+        for xl, ys in layers:
+            for yl in ys:
+                self.ax.add_patch(Circle((xl, yl), r, fc="white", ec=BLUE, lw=0.5, zorder=4))
+        self.text(x + w / 2, y + h * 0.16, label, color=BLUE, fontsize=fontsize)
+
+    def distribution(self, x, y, w, h, label, fontsize=4.4):
+        """A motion distribution, the feature read off the pretraining data: a rounded green box with a
+        filled bell curve over its label."""
+        self.box(x, y, w, h, "#E9F8EE", GREEN, lw=0.8, round=True)
+        t = np.linspace(-2.6, 2.6, 80)
+        bell = np.exp(-t ** 2 / 2)
+        px = x + w * 0.5 + t / 2.6 * w * 0.38
+        py = y + h * 0.34 + bell * h * 0.50
+        self.ax.fill_between(px, y + h * 0.34, py, color=GREEN, alpha=0.22, lw=0, zorder=3)
+        self.ax.plot(px, py, color=GREEN, lw=0.7, zorder=4)
+        self.text(x + w / 2, y + h * 0.17, label, color=GREEN, fontsize=fontsize)
 
     def separator(self, x, y0, y1):
         """A dashed vertical rule between a figure's stages."""
@@ -94,6 +109,20 @@ class Canvas:
         art.set_clip_path(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={RADIUS}",
                                          transform=self.ax.transData))
         self.outline(x, y, w, h, z + 0.5)
+
+    def badge(self, path, x, y, w, backing=True):
+        """A small transparent picture (an emoji, assets/emoji_*.png) at (x, y), w inches wide, over
+        everything (on an overlay axes, so over image frames too), on a white rounded backing if asked."""
+        im = Image.open(path).convert("RGBA")
+        h = w * im.size[1] / im.size[0]
+        top = self.overlay()
+        if backing:
+            top.add_patch(FancyBboxPatch((x - 0.02, y - 0.02), w + 0.04, h + 0.04,
+                                         boxstyle=f"round,pad=0,rounding_size={RADIUS / 2}", fc="white", ec="none",
+                                         alpha=0.85))
+        top.imshow(np.asarray(im), extent=(x, x + w, y, y + h), zorder=2, interpolation="lanczos")
+        top.set_xlim(0, self.W); top.set_ylim(0, self.H)
+        return h
 
     def outline(self, x, y, w, h, z=10):
         """The frame every image has: rounded, FRAME's colour and width."""

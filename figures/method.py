@@ -1,5 +1,5 @@
-"""Fig. 2, the method: a) the objective, from the pretraining data (DROID frames, assets/droid_*.jpg):
-move like it; b) the coding agent, given the objective and one demonstration (hook_toys_v2
+"""Fig. 2, the method: a) the feature read off the pretraining data (DROID frames, assets/droid_*.jpg): its
+motion distribution, the objective being to move within it; b) the coding agent, given the objective and one demonstration (hook_toys_v2
 2026-11-28_23-03-40, chosen for a path like the aligned program's; the synthesis was given
 2026-11-28_22-48-09), with its tools; c) its program in its own simulator, an early version against the final
 one on the same scene (seed 0, the layout of the demonstration it was given; sandbox/dev/v3_0 and regress34_0
@@ -38,25 +38,27 @@ def label(x, y, s, color):
     c.text(x, y, s, color=color, fontsize=5.6)
 
 
-# a) the objective, from the pretraining data
+# a) the feature read off the pretraining data: its motion distribution; the objective is to move within it
 for k in range(3):
     c.image(A / f"droid_{k}.jpg", 0.05 + 0.06 * k, FY + FH - 0.26 - 0.05 * k, 0.46, 0.26, z=3 + k)
 c.text(0.05, TOP, "pretraining data", color=MUTED, fontsize=4.8, ha="left")
-c.arrow((0.35, FY + FH - 0.36 - 0.03), (0.35, 0.56))
-c.box(0.05, 0.27, 0.80, 0.28, "#E9F8EE", GREEN, lw=0.8, round=True)
-c.text(0.45, 0.41, "objective: move like\nthe pretraining data", fontsize=4.4, color=GREEN, linespacing=1.1)
-c.text(0.45, LABEL, "a) objective", fontsize=6.0)
+c.arrow((0.35, FY + FH - 0.36 - 0.03), (0.35, 0.57))
+c.distribution(0.05, 0.22, 0.80, 0.34, "motion distribution")
+c.text(0.45, LABEL, "a) the objective", fontsize=6.0)
 c.separator(0.92, 0.16, c.H - 0.04)
 
 # b) the coding agent, given the demonstration and the objective, with its tools
 sub = c.frame(A / "demo_start.jpg", 0.99, FY, FW, FH, CROP_REAL)
 dotted(sub, S["demo/tcp"], S["demo/K"], S["demo/T"], CROP_REAL, HUMAN)
-label(0.99 + FW / 2, TOP, "demonstration", HUMAN)
+label(0.99 + FW / 2, TOP, "human demonstration", HUMAN)
+c.badge(A / "emoji_person.png", 1.03, FY + 0.04, 0.13)                       # the operator, with a VR headset
+c.badge(A / "emoji_goggles.png", 1.18, FY + 0.055, 0.13)
 arrow(1.68)
 c.box(1.81, MID - 0.17, 0.48, 0.34, ORANGE_FILL, ORANGE, round=True)
 c.text(2.05, MID, "coding\nagent", color=ORANGE, fontsize=6.2, linespacing=1.05)
-c.ax.plot([0.85, 2.05], [0.41, 0.41], color=GREEN, lw=0.7, zorder=8)          # the objective, to the agent
-c.arrow((2.05, 0.41), (2.05, MID - 0.18), color=GREEN)
+c.ax.plot([0.85, 2.05], [0.39, 0.39], color=GREEN, lw=0.7, zorder=8)          # the objective, to the agent
+c.arrow((2.05, 0.39), (2.05, MID - 0.18), color=GREEN)
+c.text(1.33, 0.445, "objective: move within it", color=GREEN, fontsize=4.4)
 arrow(2.32)
 TH, TG = 0.13, 0.03
 for k, tool in enumerate(("real-to-sim", "segmentation", "pose estimation", "motion planner")):
@@ -95,7 +97,7 @@ c.separator(6.51, 0.16, c.H - 0.04)
 
 # e) fine-tuning the base foundation model
 arrow(6.47)
-c.model(6.60, MID - 0.24, 0.52, 0.48, "base\nmodel")
+c.model(6.60, MID - 0.30, 0.52, 0.60, "base model")
 c.text(7.12, LABEL, "e) fine-tune", fontsize=6.0, ha="right")
 c.fig.savefig(OUT / "method.pdf")
 c.fig.savefig(OUT / "method.png", dpi=220)
