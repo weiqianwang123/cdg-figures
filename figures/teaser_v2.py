@@ -18,7 +18,7 @@ import numpy as np
 from matplotlib.patches import Circle, FancyArrowPatch, FancyBboxPatch, Rectangle, Wedge
 from PIL import Image
 
-from canvas import A, BLUE, BLUE_FILL, GREEN, HUMAN, INK, MUTED, OUT, RED, Canvas, dotted
+from canvas import A, BLUE, BLUE_FILL, TEAL, HUMAN, INK, MUTED, OUT, RED, Canvas, dotted
 from teaser import SP, mountain
 
 W, H = 7.0, 2.55
@@ -45,9 +45,9 @@ MSC = 0.894                                  # the surface, scaled down to sit i
 MW, MH, MSHIFT = 6.86 * MSC, 2.93 * MSC, 0.096
 RECT = (C3X + C3W / 2 - MW / 2, MAN_Y + MAN_H / 2 - MH / 2 + MSHIFT, MW, MH)
 
-ROWS = (("human", HUMAN, "human\nteleoperation", "human", "Good", GREEN),
+ROWS = (("human", HUMAN, "human\nteleoperation", "human", "Good", TEAL),
         ("program", RED, "agent-generated\nprogram", "agent", "Bad", RED),
-        ("aligned", GREEN, "ours: aligned\nprogram", "agent", "Good", GREEN))
+        ("aligned", TEAL, "ours: aligned\nprogram", "agent", "Good", TEAL))
 
 
 def human_icon(ax, cx, cy, s, color):
@@ -190,7 +190,7 @@ def main():
             ("Fine-tuning works when the new motion lies where pretraining does.",))
     top.text(C3X + C3W / 2, MAN_Y + MAN_H + 0.08, "the VLA's pretraining distribution (DROID)",
              fontsize=4.4, color=MUTED, ha="center", va="center")
-    for name, col in (("human", HUMAN), ("program", RED), ("aligned", GREEN)):
+    for name, col in (("human", HUMAN), ("program", RED), ("aligned", TEAL)):
         top.add_patch(Circle(median(name), 0.026, fc="none", ec=col, lw=0.8, zorder=22))
 
     c.ax.plot([C3X, C3X + C3W], [1.345, 1.345], color=INK, lw=0.6, zorder=5)
@@ -199,7 +199,7 @@ def main():
     row(c, top, C3X, YB, *ROWS[2])
     top.add_patch(FancyArrowPatch((C3X + LBL + 0.04, YB + ROW_H + 0.02), median("aligned"),
                                   arrowstyle="-|>", connectionstyle="arc3,rad=-0.17", mutation_scale=5,
-                                  lw=0.8, color=GREEN, shrinkA=1, shrinkB=5, zorder=25))
+                                  lw=0.8, color=TEAL, shrinkA=1, shrinkB=5, zorder=25))
 
     c.fig.savefig(OUT / "teaser_v2.pdf")
     c.fig.savefig(OUT / "teaser_v2.png", dpi=300)

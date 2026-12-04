@@ -23,7 +23,7 @@ from matplotlib.patches import Circle
 from PIL import Image
 
 import teaser as T
-from canvas import A, BLUE, FRAME, FRAME_LW, GREEN, HUMAN, INK, MUTED, OUT, RED, Canvas, dotted
+from canvas import A, BLUE, FRAME, FRAME_LW, TEAL, HUMAN, INK, MUTED, OUT, RED, Canvas, dotted
 
 c = Canvas(7.16, 2.14)
 FW, FH = 0.80, 0.74                         # a frame, as in Fig. 2
@@ -119,7 +119,7 @@ c.ax.plot([4.38, 4.38], [0.18, c.H - 0.04], color="#D6D6D6", lw=0.6, zorder=1)
 median = T.mountain(c.fig, MOUNTAIN, c.W, c.H, circles=False, elev=22, zaspect=0.80)
 over = c.overlay()
 for name, color, label, (dx, dy), ha in (("human", HUMAN, "human", (0.06, 0.05), "left"),
-                                         ("aligned", GREEN, "aligned", (0.10, 0.05), "left"),
+                                         ("aligned", TEAL, "aligned", (0.10, 0.05), "left"),
                                          ("program", RED, "program", (0.06, -0.10), "left")):
     x, y = median(name)
     over.add_patch(Circle((x, y), 0.03, fc="none", ec="white", lw=2.0))        # a halo, to read on the dots
@@ -132,8 +132,8 @@ over.annotate("pretraining data\n(DROID)", xy=(x - 0.16, y - 0.16), xytext=(4.55
               arrowprops=dict(arrowstyle="-", color="#6B7A90", lw=0.5, shrinkA=0, shrinkB=2))
 c.text(5.80, ROW_A + FH + 0.08, "hypothesis: its motion should lie in the pretraining distribution",
        color=INK, fontsize=4.9)
-episode("aligned", X3, ROW_B, GREEN, "aligned program (ours)")
-fine_tune(X3 + FW, ROW_B, "aligned", GREEN)
+episode("aligned", X3, ROW_B, TEAL, "aligned program (ours)")
+fine_tune(X3 + FW, ROW_B, "aligned", TEAL)
 c.text(5.80, LABEL, "c) hypothesis, and our proposal", fontsize=6.0)
 c.fig.savefig(OUT / "teaser_v3.pdf")
 c.fig.savefig(OUT / "teaser_v3.png", dpi=220)

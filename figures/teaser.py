@@ -22,7 +22,7 @@ from PIL import Image
 from scipy.spatial import cKDTree
 from scipy.stats import gaussian_kde
 
-from canvas import A, BLUE, BLUE_FILL, GREEN, HUMAN, INK, MUTED, OUT, RED, Canvas, dotted
+from canvas import A, BLUE, BLUE_FILL, TEAL, HUMAN, INK, MUTED, OUT, RED, Canvas, dotted
 
 W, H = 3.4, 3.26
 RECT = (-1.25, 0.66, 5.90, 2.97)            # the surface's axes
@@ -32,9 +32,9 @@ GAP = 0.06
 FW = (W - 0.04 - 2 * GAP) / 3
 FH = FW * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0])
 FY = 0.02
-SOURCES = (("human", HUMAN, "human teleop.", (("expensive", RED), (", ", INK), ("in", GREEN))),
-           ("program", RED, "program", (("cheap", GREEN), (", ", INK), ("off", RED))),
-           ("aligned", GREEN, "aligned program", (("cheap", GREEN), (", ", INK), ("in", GREEN))))
+SOURCES = (("human", HUMAN, "human teleop.", (("expensive", RED), (", ", INK), ("in", TEAL))),
+           ("program", RED, "program", (("cheap", TEAL), (", ", INK), ("off", RED))),
+           ("aligned", TEAL, "aligned program", (("cheap", TEAL), (", ", INK), ("in", TEAL))))
 SP = np.load(A / "space.npz")
 
 
@@ -85,7 +85,7 @@ def mountain(fig, rect, w, h, circles=True, elev=28, zaspect=1.15):
 
     rng = np.random.default_rng(0)
     for name, color, size, n in (("pre", "#7D8BA3", 0.9, 160), ("human", HUMAN, 2.2, 160),
-                                 ("program", RED, 2.2, 200), ("aligned", GREEN, 2.6, 104)):
+                                 ("program", RED, 2.2, 200), ("aligned", TEAL, 2.6, 104)):
         p = P[name][rng.choice(len(P[name]), min(n, len(P[name])), replace=False)]
         p = p[(p[:, 0] > XL[0]) & (p[:, 0] < XL[1]) & (p[:, 1] > YL[0]) & (p[:, 1] < YL[1])]
         z = kde(p.T) / ZMAX + 0.01

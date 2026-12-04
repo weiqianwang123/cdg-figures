@@ -9,6 +9,7 @@ the result into the paper.
 | Fig. 1, Tom's three-column draft | `figures/teaser_v2.py` | `out/teaser_v2.pdf` |
 | Fig. 1's earlier one-column version | `figures/teaser.py` | `out/teaser.pdf` |
 | that version as an editable PowerPoint slide | `figures/teaser_pptx.py` | `out/teaser.pptx` |
+| Fig. 2 as an editable PowerPoint slide (written by `method.py`) | `figures/method.py` | `out/method.pptx` |
 | Fig. 2, the method (full width) | `figures/method.py` | `out/method.pdf` |
 | Fig. 3, the four domains (one column) | `figures/domains.py` | `out/domains.pdf` |
 
@@ -59,3 +60,10 @@ outputs on a machine that has them; its docstring says where each file comes fro
 - `domains/`: each domain's start, middle and end. Turn mug and pour are rendered with ABC-Sim's Blender
   renderer; hook toys and pack toys are frames of the aligned programs' real collections.
 - `teleop_photo.jpg` (optional): a photo of the operator, inset in Fig. 1's human row.
+
+## Colours
+
+`figures/canvas.py` holds the palette, simplifiedsciencepublishing.com's accessible qualitative six (dark blue
+#082a54 human, red #e02b35 program, teal #59a89c aligned / objective / pretraining distribution, purple
+#a559aa coding agent) with its medium blue #2066a8 for the model and gold for actions; fills are each colour
+at 18% over white (`tint`). Gripper-path dots use a brightened version (`bright`).
