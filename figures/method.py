@@ -14,12 +14,13 @@ cropped alike, a dot every six control steps of the gripper in each.
 """
 import numpy as np
 
-from canvas import (A, BLUE, BLUE_FILL, HUMAN, INK, MUTED, OUT, PURPLE, PURPLE_FILL, RED, RED_FILL, TEAL,
-                    TEAL_FILL, Canvas, dotted)
+from canvas import (A, BLUE, BLUE_FILL, GOLD, GOLD_FILL, HUMAN, INK, MUTED, OUT, PURPLE, PURPLE_FILL, RED,
+                    RED_FILL, TEAL, TEAL_FILL, Canvas, dotted, tint)
 
 # Drawn as Ha et al. (2023, arXiv 2307.14535) draw their system: monospace throughout, square boxes with a
 # solid border in the thing's colour over a light tint, inputs as plain text with a thin arrow, data as
-# stacked discs, the model a plain box, the stages labelled along the bottom, nothing else on the page.
+# stacked discs, the stages labelled along the bottom; the stages parted by dashed rules, the agent's
+# iterations framed, and the model drawn as DATAFARM draws its VLA fine-tuning.
 c = Canvas(7.16, 1.46)
 FW = 0.70                                   # a frame's width
 CROP = (210, 95, 470, 335)                  # of the 640x360 exterior camera; the real one's is twice it
@@ -28,6 +29,7 @@ FH = FW * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0])
 FY = 0.64                                   # the row of frames, bottom
 MID = FY + FH / 2
 TOP = FY + FH + 0.07                        # the frames' labels
+LOW = 0.20                                  # the lower row's bottom
 LABEL = 0.06                                # the a)-e) labels
 BW = 1.3                                    # a box's border
 S = np.load(A / "sim_paths.npz")
@@ -44,6 +46,10 @@ def label(x, y, s, color, **kw):
 def box(x, y, w, h, color, fill, s, fontsize=5.6):
     c.box(x, y, w, h, fill, color, lw=BW)
     c.text(x + w / 2, y + h / 2, s, color=color, fontsize=fontsize, linespacing=1.05)
+
+
+def separator(x):
+    c.separator(x, 0.13, c.H - 0.02)
 
 
 # a) the feature read off the pretraining data: its joint-motion windows and their distribution
@@ -68,9 +74,10 @@ c.bell(c.ax, 0.10, 0.80, 0.36, 0.17, 0.5, TEAL)                                #
 c.raster(0.08, 0.35, 0.84, 0.20)
 label(0.50, 0.30, "motion distribution", TEAL)
 c.text(0.50, LABEL, "a) the feature", fontsize=6.0)
+separator(1.02)
 
 # b) the coding agent, given one demonstration and the objective, writes a program with its tools
-X = 1.14
+X = 1.12
 sub = c.frame(A / "demo_start.jpg", X, FY, FW, FH, CROP_REAL)
 dotted(sub, S["demo/tcp"], S["demo/K"], S["demo/T"], CROP_REAL, HUMAN)
 label(X + FW / 2, TOP, "one demonstration", HUMAN)
@@ -80,29 +87,29 @@ arrow(0.94, X - 0.03, 0.42, TEAL)                                              #
 c.text(X, 0.52, "objective:", color=TEAL, fontsize=5.4, fontweight="bold", ha="left")
 c.text(X, 0.38, "succeed, and\nmove within it", color=TEAL, fontsize=5.0, ha="left", multialignment="left",
        linespacing=1.1)
-AX, AW = X + FW + 0.22, 0.56
+AX, AW = X + FW + 0.20, 0.76
 arrow(X + FW + 0.03, AX - 0.03)
-c.ax.plot([X + FW + 0.03, AX - 0.11, AX - 0.11], [0.42, 0.42, MID - 0.14], color=INK, lw=0.8, zorder=8,
+c.ax.plot([X + FW + 0.03, AX - 0.10, AX - 0.10], [0.42, 0.42, MID - 0.14], color=INK, lw=0.8, zorder=8,
           solid_joinstyle="miter")                                              # the objective, into the agent
-arrow(AX - 0.11, AX - 0.03, MID - 0.14)
-box(AX, MID - 0.30, AW, 0.60, PURPLE, PURPLE_FILL, "coding\nagent", 6.4)
-TX, TW_, TH = AX + AW + 0.16, 0.74, 0.135
-arrow(AX + AW + 0.03, TX - 0.03)
-label(TX + TW_ / 2, TOP, "its tools", MUTED, fontweight="normal")
+arrow(AX - 0.10, AX - 0.03, MID - 0.14)
+box(AX, MID - 0.29, AW, 0.58, PURPLE, PURPLE_FILL, "coding\nagent", 6.4)
+c.text(AX + AW / 2, 0.605, "its tools", color=MUTED, fontsize=4.2)
+CH = 0.08
 for k, tool in enumerate(("real-to-sim", "segmentation", "pose estimation", "motion planner")):
-    ty = MID + 0.30 - TH - k * (TH + 0.02)
-    box(TX, ty, TW_, TH, PURPLE, PURPLE_FILL, tool, 4.6)
-c.text((X + TX + TW_) / 2, LABEL, "b) the agent", fontsize=6.0)
+    box(AX, 0.555 - CH - k * (CH + 0.015), AW, CH, PURPLE, PURPLE_FILL, tool, 4.2)
+c.text((X + AX + AW) / 2, LABEL, "b) the agent", fontsize=6.0)
+separator(AX + AW + 0.10)
 
 # c) the program in its own simulator: an early version and the final one, their motion distributions
-X = TX + TW_ + 0.20
-arrow(TX + TW_ + 0.03, X - 0.03)
+X = AX + AW + 0.20
+arrow(AX + AW + 0.03, X - 0.09)
+c.box(X - 0.06, 0.17, 2 * FW + 0.30, TOP + 0.06 - 0.17, "#F5F5F5", "#BDBDBD", lw=0.7, z=1)
 for name, x, color, text in (("v3", X, RED, "version 3"), ("v34", X + FW + 0.18, TEAL, "version 34")):
     sub = c.frame(A / f"sim_{name}_start.png", x, FY, FW, FH, CROP)
     dotted(sub, S[f"{name}/tcp"], S[f"{name}/K"], S[f"{name}/T"], CROP, color)
     label(x + FW / 2, TOP, text, color)
 arrow(X + FW + 0.03, X + FW + 0.15)
-SX, SW, SY2, SH2 = X + 0.06, 2 * FW + 0.06, 0.27, 0.20                       # the sketch, plain
+SX, SW, SY2, SH2 = X + 0.06, 2 * FW + 0.06, 0.27, 0.20                       # the sketch
 c.ax.plot([SX, SX + SW], [SY2, SY2], color="#BDBDBD", lw=0.5, zorder=3)
 c.bell(c.ax, SX, SW, SY2, SH2, 0.30, MUTED, ls=(0, (2, 1.5)), fill=False, lw=0.6)   # the pretraining data's
 c.bell(c.ax, SX, SW, SY2, SH2, 0.70, RED)                                           # version 3's, off it
@@ -113,28 +120,61 @@ c.text(SX + SW * 0.70, SY2 - 0.06, "version 3", color=RED, fontsize=4.2)
 c.text(SX + SW * 0.36, SY2 - 0.06, "version 34", color=TEAL, fontsize=4.2)
 c.raster(SX - 0.02, SY2 - 0.01, SW + 0.04, SH2 + 0.05)
 c.text(X + FW + 0.09, LABEL, "c) versions in its simulator", fontsize=6.0)
+CR = X + 2 * FW + 0.24                                                       # the box's right edge
+separator(CR + 0.10)
 
 # d) the frozen program on the real robot; its episodes, failures dropped and idle frames trimmed
-X = X + 2 * FW + 0.18 + 0.20
-arrow(X - 0.17, X - 0.03)
+X = CR + 0.20
+arrow(CR + 0.03, X - 0.03)
 sub = c.frame(A / "real_start.jpg", X, FY, FW, FH, CROP_REAL)
 dotted(sub, S["real/tcp"], S["real/K"], S["real/T"], CROP_REAL, TEAL)
 label(X + FW / 2, TOP, "real robot", TEAL)
-DY = 0.24                                                                   # the stacks' lowest disc
-c.arrow((X + 0.13, FY - 0.03), (X + 0.13, DY + 0.28), lw=0.8)
+DY = 0.27                                                                   # the stacks' lowest disc
+c.arrow((X + 0.13, FY - 0.03), (X + 0.13, DY + 0.285), lw=0.8)
 for k, failed in enumerate((False, False, True, False, False, False)):     # what was collected ...
     c.disk(X + 0.13, DY + 0.042 * k, 0.24, 0.065, RED_FILL if failed else TEAL_FILL, RED if failed else TEAL,
            z=3 + k)
 c.arrow((X + 0.28, DY + 0.105), (X + 0.44, DY + 0.105), lw=0.8)
 for k in range(5):                                                         # ... and what is kept
     c.disk(X + 0.58, DY + 0.042 * k, 0.24, 0.065, TEAL_FILL, TEAL, z=3 + k)
-c.text(X + 0.36, DY - 0.07, "failures, idle frames dropped", color=RED, fontsize=4.0)
+c.text(X + 0.36, DY - 0.10, "failures and\nidle frames dropped", color=RED, fontsize=3.9, linespacing=1.1)
 c.text(X + FW / 2, LABEL, "d) robot data", fontsize=6.0)
+separator(X + FW + 0.10)
 
-# e) fine-tuning the base model on them
-EX, EW, EH = X + FW + 0.24, 7.11 - (X + FW + 0.24), 0.34
-c.arrow((X + 0.73, DY + 0.105), (EX - 0.03, DY + 0.105), lw=0.8)
-box(EX, DY + 0.105 - EH / 2, EW, EH, BLUE, BLUE_FILL, "base\nmodel", 6.0)
+# e) fine-tuning the base model on them, as DATAFARM draws its VLA fine-tuning (its Fig. 2): the data into a
+# flow-matching loss with the actions the action expert produces from noise, through its tokens, beside the
+# VLM backbone's; here mirrored, the loss where the data arrives (below) and the noise above
+EX, EY = X + FW + 0.20, LOW
+EW, EH = 7.11 - EX, FY + FH - LOW
+c.arrow((X + 0.73, DY + 0.105), (EX - 0.03, DY + 0.105), lw=0.8)             # the data, to the loss
+c.box(EX, EY, EW, EH, BLUE_FILL, BLUE, lw=BW)
+c.text(EX + EW / 2, EY + EH - 0.09, "base model", color=BLUE, fontsize=5.6)
+O = (EW - 1.11) / 2                                                           # the panel's content, centred
+TOK, TH_ = 0.11, 0.05
+BB = [EX + O + 0.11 + 0.15 * k for k in range(3)]                             # the backbone's columns
+AE = [EX + O + 0.72 + 0.15 * k for k in range(2)]                             # the action expert's
+ROWS = (EY + EH - 0.40, EY + EH - 0.74)
+for y in ROWS:
+    for x in BB:
+        c.box(x - TOK / 2, y - TH_ / 2, TOK, TH_, BLUE_FILL, BLUE, lw=0.5, z=4, round=True)
+    for x in AE:
+        c.box(x - TOK / 2, y - TH_ / 2, TOK, TH_, TEAL_FILL, TEAL, lw=0.5, z=4, round=True)
+c.box(EX + O + 0.05, EY + EH - 0.64, 1.01, 0.14, "white", "none", lw=0, z=4)
+c.text((BB[0] + BB[-1]) / 2, EY + EH - 0.57, "VLM backbone", color=BLUE, fontsize=3.8)
+c.text((AE[0] + AE[-1]) / 2, EY + EH - 0.57, "action expert", color=TEAL, fontsize=3.8)
+c.text((AE[0] + AE[-1]) / 2, EY + EH - 0.23, "noise", color=MUTED, fontsize=4.0)
+PILL = (AE[0] - 0.11, DY + 0.105 - 0.07, AE[-1] - AE[0] + 0.22, 0.14)         # the actions, out of the expert
+c.box(*PILL, GOLD_FILL, "none", lw=0, z=4, round=True)
+c.text(PILL[0] + PILL[2] / 2, PILL[1] - 0.045, "actions", color=MUTED, fontsize=3.8)
+for x, v in zip(AE, ("1.25", "-0.7")):
+    c.box(x - 0.055, PILL[1] + 0.03, 0.11, 0.08, tint(GOLD, 0.45), "none", lw=0, z=5, round=True)
+    c.text(x, PILL[1] + 0.07, v, color=GOLD, fontsize=3.4)
+    for y0, y1 in ((EY + EH - 0.28, ROWS[0] + TH_ / 2), (ROWS[0] - TH_ / 2, ROWS[1] + TH_ / 2),
+                   (ROWS[1] - TH_ / 2, PILL[1] + PILL[3])):                   # noise, down through the expert
+        c.arrow((x, y0 - 0.01), (x, y1 + 0.015), color=TEAL, lw=0.5, scale=4, z=3.5)   # under the bar
+c.box(EX + O + 0.04, PILL[1] - 0.04, 0.43, 0.22, "white", BLUE, lw=0.6, z=4)
+c.text(EX + O + 0.255, PILL[1] + 0.07, "flow-matching\nloss", color=BLUE, fontsize=3.6, linespacing=1.1)
+c.arrow((PILL[0] - 0.02, PILL[1] + PILL[3] / 2), (EX + O + 0.47 + 0.02, PILL[1] + PILL[3] / 2), color=INK, lw=0.6)
 c.text(EX + EW / 2, LABEL, "e) fine-tune", fontsize=6.0)
 c.fig.savefig(OUT / "method.pdf")
 c.fig.savefig(OUT / "method.png", dpi=220)
