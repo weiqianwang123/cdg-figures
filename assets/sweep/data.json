@@ -1,6 +1,10 @@
 {
  "threshold": 1.6407188658050835,
  "measure": "both_stats_v1",
+ "pre": {
+  "windows": 300,
+  "in_distribution": 0.9
+ },
  "human": {
   "episodes": 150,
   "steps_mean": 729.7666666666667,
