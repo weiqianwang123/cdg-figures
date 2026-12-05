@@ -71,10 +71,10 @@ for g, (label, key) in enumerate(GROUPS):
         mark = "~" if RESULTS["finetuned"][name].get(f"{key}_estimated") else ""
         bx.text(x, v + 2.5, f"{mark}{v}", color=color, fontsize=4.2, ha="center", va="bottom")
     bx.text(x0, -9, label, color=INK, fontsize=4.2, ha="center", va="top")
-bx.set_xlim(-0.65, 1.9); bx.set_ylim(0, 120); bx.axis("off")
+bx.set_xlim(-0.65, 1.9); bx.set_ylim(0, 150); bx.axis("off")
 bx.plot([-0.65, 1.9], [0, 0], color="#BDBDBD", lw=0.5)
 for s, (name, color, label) in enumerate(SOURCES):                            # the legend, top right
-    bx.text(1.9, 118 - 13 * s, label, color=color, fontsize=4.2, ha="right", va="top")
+    bx.text(1.9, 150 - 17 * s, label, color=color, fontsize=4.2, ha="right", va="top")
 c.raster(BX, AY - 0.05, BW_, AH + 0.08)
 
 # c) one episode of each source on nearly the same scene, as Figs. 1 and 2 draw an episode
