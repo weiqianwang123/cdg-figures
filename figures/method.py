@@ -21,8 +21,8 @@ from canvas import (A, BLUE, BLUE_FILL, GOLD, GOLD_FILL, HUMAN, INK, MUTED, OUT,
 # solid border in the thing's colour over a light tint, inputs as plain text with a thin arrow, data as
 # stacked discs, the stages labelled along the bottom; the stages parted by dashed rules, the agent's
 # iterations framed, and the model drawn as DATAFARM draws its VLA fine-tuning.
-c = Canvas(7.16, 1.40)
-FW = 0.70                                   # a frame's width
+c = Canvas(7.16, 1.47)
+FW = 0.75                                   # a frame's width
 CROP = (210, 95, 470, 335)                  # of the 640x360 exterior camera; the real one's is twice it
 CROP_REAL = tuple(2 * v for v in CROP)
 FH = FW * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0])
@@ -92,7 +92,7 @@ arrow(0.94, X - 0.03, 0.40, TEAL)                                              #
 c.text(X, 0.565, "Objective:", color=INK, fontsize=5.4, ha="left")
 c.text(X, 0.355, "succeed, and\nmove like the\npretraining data", color=INK, fontsize=4.8, ha="left", multialignment="left",
        linespacing=1.1)
-AX, AW = X + FW + 0.20, 0.76
+AX, AW = X + FW + 0.18, 0.70
 arrow(X + FW + 0.03, AX - 0.03)
 c.ax.plot([X + 0.30, AX - 0.13, AX - 0.13], [0.19, 0.19, MID - 0.08], color=INK, lw=0.8, zorder=8,
           solid_joinstyle="miter")                                              # the objective, into the agent
@@ -107,7 +107,7 @@ c.text((X + AX + AW) / 2, LABEL, "(b) Coding Agent", fontsize=6.0)
 separator(AX + AW + 0.07)
 
 # c) the program in its own simulator: an early version and the final one, their motion distributions
-X = AX + AW + 0.20
+X = AX + AW + 0.18
 arrow(AX + AW + 0.03, X - 0.08)
 c.box(X - 0.06, 0.125, 2 * FW + 0.30, TOP + 0.05 - 0.125, "#F5F5F5", "#BDBDBD", lw=0.7, z=1)
 for name, x, color, text in (("v3", X, RED, "Version 3"), ("v34", X + FW + 0.18, TEAL, "Version 34")):
@@ -130,7 +130,7 @@ CR = X + 2 * FW + 0.24                                                       # t
 separator(CR + 0.10)
 
 # d) the frozen program on the real robot; its episodes, failures dropped and idle frames trimmed
-X = CR + 0.20
+X = CR + 0.18
 arrow(CR + 0.03, X - 0.03)
 sub = c.frame(A / "real_start.jpg", X, FY, FW, FH, CROP_REAL)
 dotted(sub, S["real/tcp"], S["real/K"], S["real/T"], CROP_REAL, TEAL)
@@ -151,7 +151,7 @@ separator(X + FW + 0.10)
 # e) fine-tuning the base model on them, as DATAFARM draws its VLA fine-tuning (its Fig. 2): the data into a
 # flow-matching loss with the actions the action expert produces from noise, through its tokens, beside the
 # VLM backbone's; here mirrored, the loss where the data arrives (below) and the noise above
-EX, EY = X + FW + 0.20, LOW
+EX, EY = X + FW + 0.18, LOW
 EW, EH = 7.11 - EX, FY + FH - LOW
 ET = EY + EH                                                                  # the panel's top
 c.arrow((X + 0.73, DY + 0.095), (EX - 0.03, DY + 0.095), lw=0.8)             # the data, to the loss
