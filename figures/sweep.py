@@ -79,7 +79,7 @@ c.raster(BX - 0.04, AY - 0.05, BW_ + 0.04, AH + 0.08)
 FW, GAP = 1.45, 0.10
 FH = FW * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0])
 CY, CX = 0.02, (W - 2 * FW - GAP) / 2
-c.text(CX, CY + FH + 0.075, "(c) One episode of each, the gripper paths of both arms", color=INK, fontsize=5.0,
+c.text(CX, CY + FH + 0.075, "(c) One demonstration of each, the gripper paths of both arms", color=INK, fontsize=5.0,
        ha="left")
 for k, (name, color, label) in enumerate(SOURCES):
     x = CX + k * (FW + GAP)

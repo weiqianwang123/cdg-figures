@@ -1,7 +1,7 @@
 """Fig. 1, full width, in three columns, in Fig. 2's style (method.py): the structure of Tom's draft
 (teaser_v2.py) drawn with Fig. 2's boxes, arrows, frames and labels.
 
-    a  the setting: a model pretrained on DROID, fine-tuned on N episodes of a new task (hook toys:
+    a  the setting: a model pretrained on DROID, fine-tuned on N demonstrations of a new task (hook toys:
        its instruction, and its start and end)
     b  which data: the same model fine-tuned on human teleoperation, and on a coding agent's program
     c  the hypothesis and our proposal: the pretraining data's motion distribution (DROID) with each
@@ -92,8 +92,8 @@ TASK = (343, 110, 977, 720)                 # the task's frames, cropped to the 
 TW = FW
 TH = TW * (TASK[3] - TASK[1]) / (TASK[2] - TASK[0])
 c.arrow((1.23, ROW_A + 0.15), (1.23, ROW_B + TH + 0.18), color=BLUE)
-c.text(1.29, ROW_A + 0.06, "Fine-tune on\nN episodes:", fontsize=4.8, ha="left", multialignment="left",
-       linespacing=1.15)
+c.text(1.17, ROW_A + 0.06, "Fine-tune on\nN demonstrations:", fontsize=4.8, ha="right", multialignment="right",
+       linespacing=1.15)                     # left of the arrow: the words would not fit before the rule
 for k, stem in enumerate(("start", "end")):
     x0 = 0.05 + k * (TW + 0.05)
     c.frame(A / "domains" / f"hook_{stem}.jpg", x0, ROW_B, TW, TH, TASK)
