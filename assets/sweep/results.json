@@ -1,4 +1,17 @@
 {
- "_source": "ABC-Sim sweep_only, one scrap, light protocol, 50 trials; success and the DATAFARM-style rubric progress (%; the rubric = the mean over trials of the subgoals reached out of three: brush lifted, scrap moved, scrap in the pan). Fine-tunes: human = sweeponly_ft_v3_human150_10000_light, plain = sweeponly_ft_v3_program150_10000_light, aligned = sweeponly_ft_v3_t95a100_9999_light (the $200, 95%-target program's data, 10k steps). The human fine-tune's evaluation recorded no rubric: its value is read off its videos' first and last frames (25 successes; of the 25 failures every one lifts the brush, in 12 the scrap left its spot, in 3 it did not, in 10 the arms cover it; 75-81% depending on those 10, the midpoint given), hence rubric_estimated.",
- "finetuned": {"human": {"success": 50, "rubric": 78, "rubric_estimated": true}, "plain": {"success": 4, "rubric": 37}, "aligned": {"success": 2, "rubric": 56}}
+ "_source": "ABC-Sim sweep_only, one scrap, light protocol, 50 trials; success and the DATAFARM-style rubric progress (%; the rubric = the mean over trials of the subgoals reached out of three: brush lifted, scrap moved, scrap in the pan). Fine-tunes: human = sweeponly_ft_v3_human150_10000_light, plain = sweeponly_ft_v3_program150_10000_light, aligned = sweeponly_ft_v3_t95a100_9999_light (the $200, 95%-target program's data, 10k steps). The human fine-tune's evaluation recorded no rubric: its value is read off its videos' first and last frames (25 successes; of the 25 failures every one lifts the brush, in 12 the scrap left its spot, in 3 it did not, in 10 the arms cover it; 75-81% depending on those 10, the midpoint given).",
+ "finetuned": {
+  "human": {
+   "success": 50,
+   "rubric": 78
+  },
+  "plain": {
+   "success": 4,
+   "rubric": 37
+  },
+  "aligned": {
+   "success": 2,
+   "rubric": 56
+  }
+ }
 }

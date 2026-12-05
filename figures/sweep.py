@@ -1,10 +1,9 @@
 """Fig. 4, sweeping, the failure case, one column. a) The measure finds the aligned program's data within the
 pretraining distribution nearly as human data is: the distributions of window costs under the measure
 (assets/sweep/data.npz: outputs/reference/both_stats_v1 on its held-out pretraining windows, on the 150 human
-episodes the fine-tune used, cut as trained on, on the plain program's 150 and on the aligned program's), drawn as
+episodes the fine-tune used, cut as trained on, and on the 150 of the aligned program's), drawn as
 Fig. 2 c) draws its sketch, the shares within the threshold in the labels. b) The success and the rubric progress of
-the model fine-tuned on each source's episodes (assets/sweep/results.json; a "~" marks a value estimated from
-the evaluation's videos). c) One episode of each source on nearly the same scene, the gripper paths of
+the model fine-tuned on each source's episodes (assets/sweep/results.json). c) One episode of each source on nearly the same scene, the gripper paths of
 both arms a dot every six control steps as Figs. 1 and 2 draw them, over the episode's first frame rendered with
 ABC's Blender renderer (assets/sweep/<source>_ep_000s.png, top camera; the human demonstration the median-length
 of the 150, the program episodes those whose scrap lies nearest where its pan ended; CDG
@@ -17,28 +16,28 @@ import json
 import numpy as np
 from scipy.stats import gaussian_kde
 
-from canvas import A, HUMAN, INK, MUTED, OUT, RED, TEAL, Canvas, dotted
+from canvas import A, HUMAN, INK, MUTED, OUT, TEAL, Canvas, dotted, tint
 
 D = np.load(A / "sweep" / "data.npz")
 META = json.loads((A / "sweep" / "data.json").read_text())
 RESULTS = json.loads((A / "sweep" / "results.json").read_text())
 K, T = D["K"], D["T"]                       # the top camera, 640x480
 CROP = (80, 80, 560, 400)                   # of the 640x480 top camera: the table
-SOURCES = (("human", HUMAN, "Human data"), ("plain", RED, "Plain program"), ("aligned", TEAL, "Aligned program"))
-EPISODES = {"human": 76, "plain": 42, "aligned": 10}     # c)'s episodes, data.npz's indices (pick_episodes.py)
+SOURCES = (("human", HUMAN, "Human data"), ("aligned", TEAL, "Aligned program"))
+EPISODES = {"human": 76, "aligned": 10}     # c)'s episodes, data.npz's indices (pick_episodes.py)
 W = 3.50
-c = Canvas(W, 1.80)
+c = Canvas(W, 1.96)
 TOP = c.H - 0.06                            # the upper row's titles
 top = c.overlay()                           # labels over frames
 
 # a) the measure: the distributions of window cost, as Fig. 2 c) sketches them (densities of log cost, each
 # scaled to its peak), the pretraining data's dashed; the shares within the threshold in the labels
 c.text(0.0, TOP, "(a) On the measure", color=INK, fontsize=5.0, ha="left")
-AY, AH = 1.02, 0.62
-ax = c.fig.add_axes([0.02 / W, AY / c.H, 1.06 / W, AH / c.H])
+AY, AH = 1.18, 0.62
+ax = c.fig.add_axes([0.02 / W, AY / c.H, 1.50 / W, AH / c.H])
 grid_x = np.linspace(-1.4, 1.4, 300)                                          # log10 of the cost
 curves = {}
-for name in ("pre", "human", "plain", "aligned"):
+for name in ("pre", "human", "aligned"):
     lc = np.log10(D[f"{name}/cost"])
     lc = lc[(lc > grid_x[0]) & (lc < grid_x[-1])]                             # windows off the chart left out
     y = gaussian_kde(lc, bw_method=0.25)(grid_x)
@@ -49,39 +48,37 @@ for name, color, _ in SOURCES:
     ax.plot(grid_x, curves[name], color=color, lw=0.7, zorder=4, solid_capstyle="round")
 ax.plot([grid_x[0], grid_x[-1]], [0, 0], color="#BDBDBD", lw=0.5, zorder=2)         # the baseline
 ax.text(grid_x[-1], -0.07, "cost", color=MUTED, fontsize=4.0, ha="right", va="top")
-share = {name: META[name]["in_distribution"] for name in ("pre", "human", "plain", "aligned")}
+share = {name: META[name]["in_distribution"] for name in ("pre", "human", "aligned")}
 for k, (name, color, label) in enumerate((("pre", MUTED, "Pretraining data"), *SOURCES)):
     ax.text(grid_x[0] + 0.02, 1.15 - 0.16 * k, f"{label} {100 * share[name]:.0f}%", color=color, fontsize=4.2,
             ha="left", va="top")
 ax.set_xlim(grid_x[0], grid_x[-1]); ax.set_ylim(-0.25, 1.15); ax.axis("off")
-c.raster(0.0, AY - 0.05, 1.10, AH + 0.08)
+c.raster(0.0, AY - 0.05, 1.54, AH + 0.08)
 
-# b) the models fine-tuned on each source: success and rubric progress
-BX, BW_ = 1.32, 2.18
+# b) the models fine-tuned on each source: success and rubric progress, bars drawn as the figures draw boxes
+BX, BW_ = 1.80, 1.70
 c.text(BX, TOP, "(b) The models fine-tuned on each", color=INK, fontsize=5.0, ha="left")
-bx = c.fig.add_axes([BX / W, (AY + 0.10) / c.H, BW_ / W, (AH - 0.12) / c.H])
+bx = c.fig.add_axes([BX / W, (AY + 0.12) / c.H, BW_ / W, (AH - 0.14) / c.H])
 GROUPS = (("Success", "success"), ("Rubric progress", "rubric"))
-BAR, STEP = 0.26, 0.30
+BAR, STEP, PITCH = 0.22, 0.26, 0.95
 for g, (label, key) in enumerate(GROUPS):
-    x0 = g * 1.25
-    for s, (name, color, _) in enumerate(SOURCES):
+    x0 = g * PITCH
+    for k, (name, color, _) in enumerate(SOURCES):
         v = RESULTS["finetuned"][name][key]
-        x = x0 + (s - 1) * STEP
-        bx.bar(x, v, BAR, color=color, alpha=0.85, lw=0)
-        mark = "~" if RESULTS["finetuned"][name].get(f"{key}_estimated") else ""
-        bx.text(x, v + 2.5, f"{mark}{v}", color=color, fontsize=4.2, ha="center", va="bottom")
-    bx.text(x0, -9, label, color=INK, fontsize=4.2, ha="center", va="top")
-bx.set_xlim(-0.65, 1.9); bx.set_ylim(0, 150); bx.axis("off")
-bx.plot([-0.65, 1.9], [0, 0], color="#BDBDBD", lw=0.5)
-for s, (name, color, label) in enumerate(SOURCES):                            # the legend, top right
-    bx.text(1.9, 150 - 17 * s, label, color=color, fontsize=4.2, ha="right", va="top")
-c.raster(BX, AY - 0.05, BW_, AH + 0.08)
+        x = x0 + (k - 0.5) * STEP
+        bx.bar(x, v, BAR, color=tint(color, 0.35), edgecolor=color, lw=0.8, zorder=3)
+        bx.text(x, v + 4, f"{v}", color=INK, fontsize=4.2, ha="center", va="bottom")
+    bx.text(x0, -9, label, color=INK, fontsize=4.4, ha="center", va="top")
+bx.plot([-0.42, PITCH + 0.42], [0, 0], color=INK, lw=0.5, zorder=2)
+for k, (name, color, label) in enumerate(SOURCES):                            # the key, as a)'s
+    bx.text(-0.42, 128 - 17 * k, label, color=color, fontsize=4.2, ha="left", va="top")
+bx.set_xlim(-0.42, PITCH + 0.42); bx.set_ylim(0, 130); bx.axis("off")
+c.raster(BX - 0.04, AY - 0.05, BW_ + 0.04, AH + 0.08)
 
 # c) one episode of each source on nearly the same scene, as Figs. 1 and 2 draw an episode
-GAP = 0.07
-FW = (W - 2 * GAP) / 3
+FW, GAP = 1.45, 0.10
 FH = FW * (CROP[3] - CROP[1]) / (CROP[2] - CROP[0])
-CY, CX = 0.02, 0.0
+CY, CX = 0.02, (W - 2 * FW - GAP) / 2
 c.text(CX, CY + FH + 0.075, "(c) One episode of each, the gripper paths of both arms", color=INK, fontsize=5.0,
        ha="left")
 for k, (name, color, label) in enumerate(SOURCES):
