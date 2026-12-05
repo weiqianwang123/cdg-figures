@@ -130,8 +130,8 @@ x, y = median("pre")                         # DROID's own windows: the mountain
 over.annotate("Pretraining\ndata", xy=(x - 0.16, y - 0.16), xytext=(4.55, ROW_A + 0.55),
               fontsize=4.6, color=INK, ha="left", va="center", multialignment="left",
               arrowprops=dict(arrowstyle="-", color="#6B7A90", lw=0.5, shrinkA=0, shrinkB=2))
-c.text(5.77, c.H - 0.06, "Hypothesis: program motion should lie in the pretraining distribution",
-       color=INK, fontsize=4.6)
+c.text(5.77, c.H - 0.095, "Hypothesis: program data fine-tunes poorly because\nits motion lies outside the pretraining distribution",
+       color=INK, fontsize=4.6, linespacing=1.15)
 episode("aligned", X3, ROW_B, TEAL, "Aligned program (ours)")
 fine_tune(X3 + FW, ROW_B, "aligned", TEAL)
 c.text(5.77, LABEL, "(c) Hypothesis and Proposal", fontsize=6.0)
